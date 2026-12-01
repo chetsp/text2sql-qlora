@@ -1,0 +1,356 @@
+id,db_id,question,schema,reference,prediction,primary_category,secondary_categories,notes,reviewer,review_status
+dev-784,world_1,Which cities are in European countries where English is not the official language?,"CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""",SELECT DISTINCT T2.Name FROM country AS T1 JOIN city AS T2 ON T2.CountryCode  =  T1.Code WHERE T1.Continent  =  'Europe' AND T1.Name NOT IN (SELECT T3.Name FROM country AS T3 JOIN countrylanguage AS T4 ON T3.Code  =  T4.CountryCode WHERE T4.IsOfficial  =  'T' AND T4.Language  =  'English'),SELECT T1.Name FROM city AS T1 JOIN country AS T2 ON T1.CountryCode  =  T2.Code JOIN countrylanguage AS T3 ON T2.Code  =  T3.CountryCode WHERE T2.Continent  =  'Europe' AND T3.Language != 'English',,,,,pending
+dev-214,flight_2,Give the number of Jetblue Airways flights.,"CREATE TABLE ""airlines"" (""uid"" number PRIMARY KEY, ""Airline"" text, ""Abbreviation"" text, ""Country"" text);
+CREATE TABLE ""airports"" (""City"" text, ""AirportCode"" text PRIMARY KEY, ""AirportName"" text, ""Country"" text, ""CountryAbbrev"" text);
+CREATE TABLE ""flights"" (""Airline"" number PRIMARY KEY, ""FlightNo"" number, ""SourceAirport"" text, ""DestAirport"" text);
+-- Foreign key: ""flights"".""DestAirport"" = ""airports"".""AirportCode""
+-- Foreign key: ""flights"".""SourceAirport"" = ""airports"".""AirportCode""","SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRLINES AS T2 ON T1.Airline  =  T2.uid WHERE T2.Airline = ""JetBlue Airways""",SELECT count(*) FROM airlines WHERE abbreviation  =  'JetBlue',,,,,pending
+dev-112,car_1,How much does the car accelerate that makes amc hornet sportabout (sw)?,"CREATE TABLE ""continents"" (""ContId"" number PRIMARY KEY, ""Continent"" text);
+CREATE TABLE ""countries"" (""CountryId"" number PRIMARY KEY, ""CountryName"" text, ""Continent"" number);
+CREATE TABLE ""car_makers"" (""Id"" number PRIMARY KEY, ""Maker"" text, ""FullName"" text, ""Country"" text);
+CREATE TABLE ""model_list"" (""ModelId"" number PRIMARY KEY, ""Maker"" number, ""Model"" text);
+CREATE TABLE ""car_names"" (""MakeId"" number PRIMARY KEY, ""Model"" text, ""Make"" text);
+CREATE TABLE ""cars_data"" (""Id"" number PRIMARY KEY, ""MPG"" text, ""Cylinders"" number, ""Edispl"" number, ""Horsepower"" text, ""Weight"" number, ""Accelerate"" number, ""Year"" number);
+-- Foreign key: ""countries"".""Continent"" = ""continents"".""ContId""
+-- Foreign key: ""car_makers"".""Country"" = ""countries"".""CountryId""
+-- Foreign key: ""model_list"".""Maker"" = ""car_makers"".""Id""
+-- Foreign key: ""car_names"".""Model"" = ""model_list"".""Model""
+-- Foreign key: ""cars_data"".""Id"" = ""car_names"".""MakeId""",SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Make  =  'amc hornet sportabout (sw)';,"SELECT T1.Accelerate FROM cars_data AS T1 JOIN car_names AS T2 ON T1.id  =  T2.MakeID WHERE T2.Model  =  ""amc hornet sportabout (sw)""",,,,,pending
+dev-860,orchestra,Show the years in which orchestras that have given more than one performance are founded.,"CREATE TABLE ""conductor"" (""Conductor_ID"" number PRIMARY KEY, ""Name"" text, ""Age"" number, ""Nationality"" text, ""Year_of_Work"" number);
+CREATE TABLE ""orchestra"" (""Orchestra_ID"" number PRIMARY KEY, ""Orchestra"" text, ""Conductor_ID"" number, ""Record_Company"" text, ""Year_of_Founded"" number, ""Major_Record_Format"" text);
+CREATE TABLE ""performance"" (""Performance_ID"" number PRIMARY KEY, ""Orchestra_ID"" number, ""Type"" text, ""Date"" text, ""Official_ratings_(millions)"" number, ""Weekly_rank"" text, ""Share"" text);
+CREATE TABLE ""show"" (""Show_ID"" number, ""Performance_ID"" number, ""If_first_show"" others, ""Result"" text, ""Attendance"" number);
+-- Foreign key: ""orchestra"".""Conductor_ID"" = ""conductor"".""Conductor_ID""
+-- Foreign key: ""performance"".""Orchestra_ID"" = ""orchestra"".""Orchestra_ID""
+-- Foreign key: ""show"".""Performance_ID"" = ""performance"".""Performance_ID""",SELECT Year_of_Founded FROM orchestra AS T1 JOIN performance AS T2 ON T1.Orchestra_ID  =  T2.Orchestra_ID GROUP BY T2.Orchestra_ID HAVING COUNT(*)  >  1,SELECT T1.Year_of_Founded FROM orchestra AS T1 JOIN performance AS T2 ON T1.Orchestra_ID  =  T2.Orchestra_ID GROUP BY T1.Year_of_Founded HAVING COUNT(*)  >  1,,,,,pending
+dev-448,wta_1,What are the names of players who won in both 2013 and 2016?,"CREATE TABLE ""players"" (""player_id"" number PRIMARY KEY, ""first_name"" text, ""last_name"" text, ""hand"" text, ""birth_date"" time, ""country_code"" text);
+CREATE TABLE ""matches"" (""best_of"" number, ""draw_size"" number, ""loser_age"" number, ""loser_entry"" text, ""loser_hand"" text, ""loser_ht"" number, ""loser_id"" number, ""loser_ioc"" text, ""loser_name"" text, ""loser_rank"" number, ""loser_rank_points"" number, ""loser_seed"" number, ""match_num"" number, ""minutes"" number, ""round"" text, ""score"" text, ""surface"" text, ""tourney_date"" time, ""tourney_id"" text, ""tourney_level"" text, ""tourney_name"" text, ""winner_age"" number, ""winner_entry"" text, ""winner_hand"" text, ""winner_ht"" number, ""winner_id"" number, ""winner_ioc"" text, ""winner_name"" text, ""winner_rank"" number, ""winner_rank_points"" number, ""winner_seed"" number, ""year"" number);
+CREATE TABLE ""rankings"" (""ranking_date"" time, ""ranking"" number, ""player_id"" number, ""ranking_points"" number, ""tours"" number);
+-- Foreign key: ""matches"".""winner_id"" = ""players"".""player_id""
+-- Foreign key: ""matches"".""loser_id"" = ""players"".""player_id""
+-- Foreign key: ""rankings"".""player_id"" = ""players"".""player_id""",SELECT winner_name FROM matches WHERE YEAR  =  2013 INTERSECT SELECT winner_name FROM matches WHERE YEAR  =  2016,"SELECT T1.first_name ,  T1.last_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id  =  T2.winner_id WHERE YEAR  =  2013 INTERSECT SELECT T1.first_name ,  T1.last_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id  =  T2.winner_id WHERE YEAR  =  2016",,,,,pending
+dev-417,museum_visit,What are the opening year and staff number of the museum named Plaza Museum?,"CREATE TABLE ""museum"" (""Museum_ID"" number PRIMARY KEY, ""Name"" text, ""Num_of_Staff"" number, ""Open_Year"" text);
+CREATE TABLE ""visitor"" (""ID"" number PRIMARY KEY, ""Name"" text, ""Level_of_membership"" number, ""Age"" number);
+CREATE TABLE ""visit"" (""Museum_ID"" number PRIMARY KEY, ""visitor_ID"" text, ""Num_of_Ticket"" number, ""Total_spent"" number);
+-- Foreign key: ""visit"".""visitor_ID"" = ""visitor"".""ID""
+-- Foreign key: ""visit"".""Museum_ID"" = ""museum"".""Museum_ID""","SELECT Num_of_Staff ,  Open_Year FROM museum WHERE name  =  'Plaza Museum'","SELECT open_year ,  num_of_staff FROM museum WHERE name  =  'Plaza Museum'",,,,,pending
+dev-375,cre_Doc_Template_Mgt,What is the document id with least number of paragraphs?,"CREATE TABLE ""Ref_Template_Types"" (""Template_Type_Code"" text PRIMARY KEY, ""Template_Type_Description"" text);
+CREATE TABLE ""Templates"" (""Template_ID"" number PRIMARY KEY, ""Version_Number"" number, ""Template_Type_Code"" text, ""Date_Effective_From"" time, ""Date_Effective_To"" time, ""Template_Details"" text);
+CREATE TABLE ""Documents"" (""Document_ID"" number PRIMARY KEY, ""Template_ID"" number, ""Document_Name"" text, ""Document_Description"" text, ""Other_Details"" text);
+CREATE TABLE ""Paragraphs"" (""Paragraph_ID"" number PRIMARY KEY, ""Document_ID"" number, ""Paragraph_Text"" text, ""Other_Details"" text);
+-- Foreign key: ""Templates"".""Template_Type_Code"" = ""Ref_Template_Types"".""Template_Type_Code""
+-- Foreign key: ""Documents"".""Template_ID"" = ""Templates"".""Template_ID""
+-- Foreign key: ""Paragraphs"".""Document_ID"" = ""Documents"".""Document_ID""",SELECT document_id FROM Paragraphs GROUP BY document_id ORDER BY count(*) ASC LIMIT 1,SELECT document_id FROM Documents GROUP BY document_id ORDER BY count(*) ASC LIMIT 1,,,,,pending
+dev-239,flight_2,Find all airlines that have flights from airport 'CVO' but not from 'APG'.,"CREATE TABLE ""airlines"" (""uid"" number PRIMARY KEY, ""Airline"" text, ""Abbreviation"" text, ""Country"" text);
+CREATE TABLE ""airports"" (""City"" text, ""AirportCode"" text PRIMARY KEY, ""AirportName"" text, ""Country"" text, ""CountryAbbrev"" text);
+CREATE TABLE ""flights"" (""Airline"" number PRIMARY KEY, ""FlightNo"" number, ""SourceAirport"" text, ""DestAirport"" text);
+-- Foreign key: ""flights"".""DestAirport"" = ""airports"".""AirportCode""
+-- Foreign key: ""flights"".""SourceAirport"" = ""airports"".""AirportCode""","SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  ""CVO"" EXCEPT SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  ""APG""",SELECT T1.Airline FROM airlines AS T1 JOIN flights AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport != 'CVO' AND T2.DestAirport != 'CVO' INTERSECT SELECT T1.Airline FROM airlines AS T1 JOIN flights AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport != 'APG' AND T2.DestAirport != 'APG',,,,,pending
+dev-851,orchestra,"What are the major record formats of orchestras, sorted by their frequency?","CREATE TABLE ""conductor"" (""Conductor_ID"" number PRIMARY KEY, ""Name"" text, ""Age"" number, ""Nationality"" text, ""Year_of_Work"" number);
+CREATE TABLE ""orchestra"" (""Orchestra_ID"" number PRIMARY KEY, ""Orchestra"" text, ""Conductor_ID"" number, ""Record_Company"" text, ""Year_of_Founded"" number, ""Major_Record_Format"" text);
+CREATE TABLE ""performance"" (""Performance_ID"" number PRIMARY KEY, ""Orchestra_ID"" number, ""Type"" text, ""Date"" text, ""Official_ratings_(millions)"" number, ""Weekly_rank"" text, ""Share"" text);
+CREATE TABLE ""show"" (""Show_ID"" number, ""Performance_ID"" number, ""If_first_show"" others, ""Result"" text, ""Attendance"" number);
+-- Foreign key: ""orchestra"".""Conductor_ID"" = ""conductor"".""Conductor_ID""
+-- Foreign key: ""performance"".""Orchestra_ID"" = ""orchestra"".""Orchestra_ID""
+-- Foreign key: ""show"".""Performance_ID"" = ""performance"".""Performance_ID""",SELECT Major_Record_Format FROM orchestra GROUP BY Major_Record_Format ORDER BY COUNT(*) ASC,SELECT Major_Record_Format FROM orchestra GROUP BY Major_Record_Format ORDER BY COUNT(*) DESC,,,,,pending
+dev-203,flight_2,How many flights depart from 'APG'?,"CREATE TABLE ""airlines"" (""uid"" number PRIMARY KEY, ""Airline"" text, ""Abbreviation"" text, ""Country"" text);
+CREATE TABLE ""airports"" (""City"" text, ""AirportCode"" text PRIMARY KEY, ""AirportName"" text, ""Country"" text, ""CountryAbbrev"" text);
+CREATE TABLE ""flights"" (""Airline"" number PRIMARY KEY, ""FlightNo"" number, ""SourceAirport"" text, ""DestAirport"" text);
+-- Foreign key: ""flights"".""DestAirport"" = ""airports"".""AirportCode""
+-- Foreign key: ""flights"".""SourceAirport"" = ""airports"".""AirportCode""","SELECT count(*) FROM FLIGHTS WHERE SourceAirport  =  ""APG""",SELECT count(*) FROM airports WHERE AirportCode  =  'APG',,,,,pending
+dev-797,world_1,What are the different government forms and what is the total population of each for government forms that have an average life expectancy greater than 72?,"CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT sum(Population) ,  GovernmentForm FROM country GROUP BY GovernmentForm HAVING avg(LifeExpectancy)  >  72","SELECT GovernmentForm ,  sum(Population) FROM country WHERE LifeExpectancy  >  72 GROUP BY GovernmentForm",,,,,pending
+dev-973,dog_kennels,"Return the first name, last name and email of the owners living in a state whose name contains the substring 'North'.","CREATE TABLE ""Breeds"" (""breed_code"" text PRIMARY KEY, ""breed_name"" text);
+CREATE TABLE ""Charges"" (""charge_id"" number PRIMARY KEY, ""charge_type"" text, ""charge_amount"" number);
+CREATE TABLE ""Sizes"" (""size_code"" text PRIMARY KEY, ""size_description"" text);
+CREATE TABLE ""Treatment_Types"" (""treatment_type_code"" text PRIMARY KEY, ""treatment_type_description"" text);
+CREATE TABLE ""Owners"" (""owner_id"" number PRIMARY KEY, ""first_name"" text, ""last_name"" text, ""street"" text, ""city"" text, ""state"" text, ""zip_code"" text, ""email_address"" text, ""home_phone"" text, ""cell_number"" text);
+CREATE TABLE ""Dogs"" (""dog_id"" number PRIMARY KEY, ""owner_id"" number, ""abandoned_yn"" text, ""breed_code"" text, ""size_code"" text, ""name"" text, ""age"" text, ""date_of_birth"" time, ""gender"" text, ""weight"" text, ""date_arrived"" time, ""date_adopted"" time, ""date_departed"" time);
+CREATE TABLE ""Professionals"" (""professional_id"" number PRIMARY KEY, ""role_code"" text, ""first_name"" text, ""street"" text, ""city"" text, ""state"" text, ""zip_code"" text, ""last_name"" text, ""email_address"" text, ""home_phone"" text, ""cell_number"" text);
+CREATE TABLE ""Treatments"" (""treatment_id"" number PRIMARY KEY, ""dog_id"" number, ""professional_id"" number, ""treatment_type_code"" text, ""date_of_treatment"" time, ""cost_of_treatment"" number);
+-- Foreign key: ""Dogs"".""owner_id"" = ""Owners"".""owner_id""
+-- Foreign key: ""Dogs"".""owner_id"" = ""Owners"".""owner_id""
+-- Foreign key: ""Dogs"".""size_code"" = ""Sizes"".""size_code""
+-- Foreign key: ""Dogs"".""breed_code"" = ""Breeds"".""breed_code""
+-- Foreign key: ""Treatments"".""dog_id"" = ""Dogs"".""dog_id""
+-- Foreign key: ""Treatments"".""professional_id"" = ""Professionals"".""professional_id""
+-- Foreign key: ""Treatments"".""treatment_type_code"" = ""Treatment_Types"".""treatment_type_code""","SELECT first_name ,  last_name ,  email_address FROM Owners WHERE state LIKE '%North%'","SELECT first_name ,  last_name ,  email_address FROM Owners WHERE city LIKE ""%North%""",,,,,pending
+dev-739,world_1,How many official languages are spoken in Afghanistan?,"CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT COUNT(*) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Name  =  ""Afghanistan"" AND IsOfficial  =  ""T""",SELECT count(*) FROM country WHERE name  =  'Afghanistan',,,,,pending
+dev-175,car_1,Which are the car makers which produce at least 2 models and more than 3 car makers ? List the id and the maker .,"CREATE TABLE ""continents"" (""ContId"" number PRIMARY KEY, ""Continent"" text);
+CREATE TABLE ""countries"" (""CountryId"" number PRIMARY KEY, ""CountryName"" text, ""Continent"" number);
+CREATE TABLE ""car_makers"" (""Id"" number PRIMARY KEY, ""Maker"" text, ""FullName"" text, ""Country"" text);
+CREATE TABLE ""model_list"" (""ModelId"" number PRIMARY KEY, ""Maker"" number, ""Model"" text);
+CREATE TABLE ""car_names"" (""MakeId"" number PRIMARY KEY, ""Model"" text, ""Make"" text);
+CREATE TABLE ""cars_data"" (""Id"" number PRIMARY KEY, ""MPG"" text, ""Cylinders"" number, ""Edispl"" number, ""Horsepower"" text, ""Weight"" number, ""Accelerate"" number, ""Year"" number);
+-- Foreign key: ""countries"".""Continent"" = ""continents"".""ContId""
+-- Foreign key: ""car_makers"".""Country"" = ""countries"".""CountryId""
+-- Foreign key: ""model_list"".""Maker"" = ""car_makers"".""Id""
+-- Foreign key: ""car_names"".""Model"" = ""model_list"".""Model""
+-- Foreign key: ""cars_data"".""Id"" = ""car_names"".""MakeId""","select t1.id ,  t1.maker from car_makers as t1 join model_list as t2 on t1.id  =  t2.maker group by t1.id having count(*)  >=  2 intersect select t1.id ,  t1.maker from car_makers as t1 join model_list as t2 on t1.id  =  t2.maker join car_names as t3 on t2.model  =  t3.model group by t1.id having count(*)  >  3;","SELECT T1.id ,  T1.maker FROM car_makers AS T1 JOIN model_list AS T2 ON T1.id  =  T2.maker GROUP BY T1.id HAVING count(*)  >=  2 INTERSECT SELECT id ,  maker FROM car_makers GROUP BY id HAVING count(*)  >  3",,,,,pending
+dev-764,world_1,What is average life expectancy in the countries where English is not the official language?,"CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT avg(LifeExpectancy) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  ""English"" AND T2.IsOfficial  =  ""T"")",SELECT avg(LifeExpectancy) FROM country WHERE Name != (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  'English'),,,,,pending
+dev-579,student_transcripts_tracking,List all the student details in reversed lexicographical order.,"CREATE TABLE ""Addresses"" (""address_id"" number PRIMARY KEY, ""line_1"" text, ""line_2"" text, ""line_3"" text, ""city"" text, ""zip_postcode"" text, ""state_province_county"" text, ""country"" text, ""other_address_details"" text);
+CREATE TABLE ""Courses"" (""course_id"" number PRIMARY KEY, ""course_name"" text, ""course_description"" text, ""other_details"" text);
+CREATE TABLE ""Departments"" (""department_id"" number PRIMARY KEY, ""department_name"" text, ""department_description"" text, ""other_details"" text);
+CREATE TABLE ""Degree_Programs"" (""degree_program_id"" number PRIMARY KEY, ""department_id"" number, ""degree_summary_name"" text, ""degree_summary_description"" text, ""other_details"" text);
+CREATE TABLE ""Sections"" (""section_id"" number PRIMARY KEY, ""course_id"" number, ""section_name"" text, ""section_description"" text, ""other_details"" text);
+CREATE TABLE ""Semesters"" (""semester_id"" number PRIMARY KEY, ""semester_name"" text, ""semester_description"" text, ""other_details"" text);
+CREATE TABLE ""Students"" (""student_id"" number PRIMARY KEY, ""current_address_id"" number, ""permanent_address_id"" number, ""first_name"" text, ""middle_name"" text, ""last_name"" text, ""cell_mobile_number"" text, ""email_address"" text, ""ssn"" text, ""date_first_registered"" time, ""date_left"" time, ""other_student_details"" text);
+CREATE TABLE ""Student_Enrolment"" (""student_enrolment_id"" number PRIMARY KEY, ""degree_program_id"" number, ""semester_id"" number, ""student_id"" number, ""other_details"" text);
+CREATE TABLE ""Student_Enrolment_Courses"" (""student_course_id"" number PRIMARY KEY, ""course_id"" number, ""student_enrolment_id"" number);
+CREATE TABLE ""Transcripts"" (""transcript_id"" number PRIMARY KEY, ""transcript_date"" time, ""other_details"" text);
+CREATE TABLE ""Transcript_Contents"" (""student_course_id"" number, ""transcript_id"" number);
+-- Foreign key: ""Degree_Programs"".""department_id"" = ""Departments"".""department_id""
+-- Foreign key: ""Sections"".""course_id"" = ""Courses"".""course_id""
+-- Foreign key: ""Students"".""permanent_address_id"" = ""Addresses"".""address_id""
+-- Foreign key: ""Students"".""current_address_id"" = ""Addresses"".""address_id""
+-- Foreign key: ""Student_Enrolment"".""student_id"" = ""Students"".""student_id""
+-- Foreign key: ""Student_Enrolment"".""semester_id"" = ""Semesters"".""semester_id""
+-- Foreign key: ""Student_Enrolment"".""degree_program_id"" = ""Degree_Programs"".""degree_program_id""
+-- Foreign key: ""Student_Enrolment_Courses"".""student_enrolment_id"" = ""Student_Enrolment"".""student_enrolment_id""
+-- Foreign key: ""Student_Enrolment_Courses"".""course_id"" = ""Courses"".""course_id""
+-- Foreign key: ""Transcript_Contents"".""transcript_id"" = ""Transcripts"".""transcript_id""
+-- Foreign key: ""Transcript_Contents"".""student_course_id"" = ""Student_Enrolment_Courses"".""student_course_id""",SELECT other_student_details FROM Students ORDER BY other_student_details DESC,SELECT * FROM Students ORDER BY last_name DESC,,,,,pending
+dev-114,car_1,What is the number of makers of care in France?,"CREATE TABLE ""continents"" (""ContId"" number PRIMARY KEY, ""Continent"" text);
+CREATE TABLE ""countries"" (""CountryId"" number PRIMARY KEY, ""CountryName"" text, ""Continent"" number);
+CREATE TABLE ""car_makers"" (""Id"" number PRIMARY KEY, ""Maker"" text, ""FullName"" text, ""Country"" text);
+CREATE TABLE ""model_list"" (""ModelId"" number PRIMARY KEY, ""Maker"" number, ""Model"" text);
+CREATE TABLE ""car_names"" (""MakeId"" number PRIMARY KEY, ""Model"" text, ""Make"" text);
+CREATE TABLE ""cars_data"" (""Id"" number PRIMARY KEY, ""MPG"" text, ""Cylinders"" number, ""Edispl"" number, ""Horsepower"" text, ""Weight"" number, ""Accelerate"" number, ""Year"" number);
+-- Foreign key: ""countries"".""Continent"" = ""continents"".""ContId""
+-- Foreign key: ""car_makers"".""Country"" = ""countries"".""CountryId""
+-- Foreign key: ""model_list"".""Maker"" = ""car_makers"".""Id""
+-- Foreign key: ""car_names"".""Model"" = ""model_list"".""Model""
+-- Foreign key: ""cars_data"".""Id"" = ""car_names"".""MakeId""",SELECT count(*) FROM CAR_MAKERS AS T1 JOIN COUNTRIES AS T2 ON T1.Country  =  T2.CountryId WHERE T2.CountryName  =  'france';,SELECT count(*) FROM car_makers WHERE country  =  'France',,,,,pending
+dev-113,car_1,How many car makers are there in france?,"CREATE TABLE ""continents"" (""ContId"" number PRIMARY KEY, ""Continent"" text);
+CREATE TABLE ""countries"" (""CountryId"" number PRIMARY KEY, ""CountryName"" text, ""Continent"" number);
+CREATE TABLE ""car_makers"" (""Id"" number PRIMARY KEY, ""Maker"" text, ""FullName"" text, ""Country"" text);
+CREATE TABLE ""model_list"" (""ModelId"" number PRIMARY KEY, ""Maker"" number, ""Model"" text);
+CREATE TABLE ""car_names"" (""MakeId"" number PRIMARY KEY, ""Model"" text, ""Make"" text);
+CREATE TABLE ""cars_data"" (""Id"" number PRIMARY KEY, ""MPG"" text, ""Cylinders"" number, ""Edispl"" number, ""Horsepower"" text, ""Weight"" number, ""Accelerate"" number, ""Year"" number);
+-- Foreign key: ""countries"".""Continent"" = ""continents"".""ContId""
+-- Foreign key: ""car_makers"".""Country"" = ""countries"".""CountryId""
+-- Foreign key: ""model_list"".""Maker"" = ""car_makers"".""Id""
+-- Foreign key: ""car_names"".""Model"" = ""model_list"".""Model""
+-- Foreign key: ""cars_data"".""Id"" = ""car_names"".""MakeId""",SELECT count(*) FROM CAR_MAKERS AS T1 JOIN COUNTRIES AS T2 ON T1.Country  =  T2.CountryId WHERE T2.CountryName  =  'france';,SELECT count(*) FROM countries WHERE continent  =  (SELECT ContId FROM continents WHERE Continent  =  'Europe'),,,,,pending
+dev-176,car_1,What are the ids and makers of all car makers that produce at least 2 models and make more than 3 cars?,"CREATE TABLE ""continents"" (""ContId"" number PRIMARY KEY, ""Continent"" text);
+CREATE TABLE ""countries"" (""CountryId"" number PRIMARY KEY, ""CountryName"" text, ""Continent"" number);
+CREATE TABLE ""car_makers"" (""Id"" number PRIMARY KEY, ""Maker"" text, ""FullName"" text, ""Country"" text);
+CREATE TABLE ""model_list"" (""ModelId"" number PRIMARY KEY, ""Maker"" number, ""Model"" text);
+CREATE TABLE ""car_names"" (""MakeId"" number PRIMARY KEY, ""Model"" text, ""Make"" text);
+CREATE TABLE ""cars_data"" (""Id"" number PRIMARY KEY, ""MPG"" text, ""Cylinders"" number, ""Edispl"" number, ""Horsepower"" text, ""Weight"" number, ""Accelerate"" number, ""Year"" number);
+-- Foreign key: ""countries"".""Continent"" = ""continents"".""ContId""
+-- Foreign key: ""car_makers"".""Country"" = ""countries"".""CountryId""
+-- Foreign key: ""model_list"".""Maker"" = ""car_makers"".""Id""
+-- Foreign key: ""car_names"".""Model"" = ""model_list"".""Model""
+-- Foreign key: ""cars_data"".""Id"" = ""car_names"".""MakeId""","SELECT T1.Id ,  T1.Maker FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker GROUP BY T1.Id HAVING count(*)  >=  2 INTERSECT SELECT T1.Id ,  T1.Maker FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker JOIN CAR_NAMES AS T3 ON T2.model  =  T3.model GROUP BY T1.Id HAVING count(*)  >  3;","SELECT T1.id ,  T1.Maker FROM car_makers AS T1 JOIN model_list AS T2 ON T1.id  =  T2.maker GROUP BY T1.id HAVING count(*)  >=  2 AND count(*)  <=  3",,,,,pending
+dev-361,cre_Doc_Template_Mgt,Show paragraph details for paragraph with text 'Korea ' .,"CREATE TABLE ""Ref_Template_Types"" (""Template_Type_Code"" text PRIMARY KEY, ""Template_Type_Description"" text);
+CREATE TABLE ""Templates"" (""Template_ID"" number PRIMARY KEY, ""Version_Number"" number, ""Template_Type_Code"" text, ""Date_Effective_From"" time, ""Date_Effective_To"" time, ""Template_Details"" text);
+CREATE TABLE ""Documents"" (""Document_ID"" number PRIMARY KEY, ""Template_ID"" number, ""Document_Name"" text, ""Document_Description"" text, ""Other_Details"" text);
+CREATE TABLE ""Paragraphs"" (""Paragraph_ID"" number PRIMARY KEY, ""Document_ID"" number, ""Paragraph_Text"" text, ""Other_Details"" text);
+-- Foreign key: ""Templates"".""Template_Type_Code"" = ""Ref_Template_Types"".""Template_Type_Code""
+-- Foreign key: ""Documents"".""Template_ID"" = ""Templates"".""Template_ID""
+-- Foreign key: ""Paragraphs"".""Document_ID"" = ""Documents"".""Document_ID""",select other_details from paragraphs where paragraph_text like 'korea',SELECT Other_details FROM Paragraphs WHERE Paragraph_text  =  'Korea ',,,,,pending
+dev-387,course_teach,List the name of teachers whose hometown is not `` Little Lever Urban District '' .,"CREATE TABLE ""course"" (""Course_ID"" number PRIMARY KEY, ""Staring_Date"" text, ""Course"" text);
+CREATE TABLE ""teacher"" (""Teacher_ID"" number PRIMARY KEY, ""Name"" text, ""Age"" text, ""Hometown"" text);
+CREATE TABLE ""course_arrange"" (""Course_ID"" number PRIMARY KEY, ""Teacher_ID"" number, ""Grade"" number);
+-- Foreign key: ""course_arrange"".""Teacher_ID"" = ""teacher"".""Teacher_ID""
+-- Foreign key: ""course_arrange"".""Course_ID"" = ""course"".""Course_ID""","select name from teacher where hometown != ""little lever urban district""",SELECT Name FROM teacher WHERE Hometown != 'Little Lever Urban District',,,,,pending
+dev-724,world_1,What is the average life expectancy in African countries that are republics?,"CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT avg(LifeExpectancy) FROM country WHERE Continent  =  ""Africa"" AND GovernmentForm  =  ""Republic""",SELECT avg(LifeExpectancy) FROM country WHERE Region  =  'Africa' AND GovernmentForm  =  'Republic',,,,,pending
+dev-767,world_1,How many people live in countries that do not speak English?,"CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT sum(Population) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  ""English"")",SELECT count(*) FROM country WHERE code NOT IN (SELECT countrycode FROM countrylanguage WHERE language  =  'english'),,,,,pending
+dev-976,dog_kennels,How much does the most recent treatment cost?,"CREATE TABLE ""Breeds"" (""breed_code"" text PRIMARY KEY, ""breed_name"" text);
+CREATE TABLE ""Charges"" (""charge_id"" number PRIMARY KEY, ""charge_type"" text, ""charge_amount"" number);
+CREATE TABLE ""Sizes"" (""size_code"" text PRIMARY KEY, ""size_description"" text);
+CREATE TABLE ""Treatment_Types"" (""treatment_type_code"" text PRIMARY KEY, ""treatment_type_description"" text);
+CREATE TABLE ""Owners"" (""owner_id"" number PRIMARY KEY, ""first_name"" text, ""last_name"" text, ""street"" text, ""city"" text, ""state"" text, ""zip_code"" text, ""email_address"" text, ""home_phone"" text, ""cell_number"" text);
+CREATE TABLE ""Dogs"" (""dog_id"" number PRIMARY KEY, ""owner_id"" number, ""abandoned_yn"" text, ""breed_code"" text, ""size_code"" text, ""name"" text, ""age"" text, ""date_of_birth"" time, ""gender"" text, ""weight"" text, ""date_arrived"" time, ""date_adopted"" time, ""date_departed"" time);
+CREATE TABLE ""Professionals"" (""professional_id"" number PRIMARY KEY, ""role_code"" text, ""first_name"" text, ""street"" text, ""city"" text, ""state"" text, ""zip_code"" text, ""last_name"" text, ""email_address"" text, ""home_phone"" text, ""cell_number"" text);
+CREATE TABLE ""Treatments"" (""treatment_id"" number PRIMARY KEY, ""dog_id"" number, ""professional_id"" number, ""treatment_type_code"" text, ""date_of_treatment"" time, ""cost_of_treatment"" number);
+-- Foreign key: ""Dogs"".""owner_id"" = ""Owners"".""owner_id""
+-- Foreign key: ""Dogs"".""owner_id"" = ""Owners"".""owner_id""
+-- Foreign key: ""Dogs"".""size_code"" = ""Sizes"".""size_code""
+-- Foreign key: ""Dogs"".""breed_code"" = ""Breeds"".""breed_code""
+-- Foreign key: ""Treatments"".""dog_id"" = ""Dogs"".""dog_id""
+-- Foreign key: ""Treatments"".""professional_id"" = ""Professionals"".""professional_id""
+-- Foreign key: ""Treatments"".""treatment_type_code"" = ""Treatment_Types"".""treatment_type_code""",SELECT cost_of_treatment FROM Treatments ORDER BY date_of_treatment DESC LIMIT 1,SELECT max(cost_of_treatment) FROM treatments,,,,,pending
+dev-749,world_1,Give the names of countries with English and French as official languages.,"CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  ""English"" AND T2.IsOfficial  =  ""T"" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  ""French"" AND T2.IsOfficial  =  ""T""",SELECT T1.name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.code  =  T2.countrycode WHERE T2.language  =  'English' INTERSECT SELECT T1.name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.code  =  T2.countrycode WHERE T2.language  =  'French',,,,,pending
+dev-344,cre_Doc_Template_Mgt,Return the code of the template type that is most commonly used in documents.,"CREATE TABLE ""Ref_Template_Types"" (""Template_Type_Code"" text PRIMARY KEY, ""Template_Type_Description"" text);
+CREATE TABLE ""Templates"" (""Template_ID"" number PRIMARY KEY, ""Version_Number"" number, ""Template_Type_Code"" text, ""Date_Effective_From"" time, ""Date_Effective_To"" time, ""Template_Details"" text);
+CREATE TABLE ""Documents"" (""Document_ID"" number PRIMARY KEY, ""Template_ID"" number, ""Document_Name"" text, ""Document_Description"" text, ""Other_Details"" text);
+CREATE TABLE ""Paragraphs"" (""Paragraph_ID"" number PRIMARY KEY, ""Document_ID"" number, ""Paragraph_Text"" text, ""Other_Details"" text);
+-- Foreign key: ""Templates"".""Template_Type_Code"" = ""Ref_Template_Types"".""Template_Type_Code""
+-- Foreign key: ""Documents"".""Template_ID"" = ""Templates"".""Template_ID""
+-- Foreign key: ""Paragraphs"".""Document_ID"" = ""Documents"".""Document_ID""",SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_type_code ORDER BY count(*) DESC LIMIT 1,SELECT T1.template_type_code FROM Ref_Template_Types AS T1 JOIN Documents AS T2 ON T1.template_type_code  =  T2.template_id GROUP BY T1.template_type_code ORDER BY count(*) DESC LIMIT 1,,,,,pending
+dev-817,world_1,"What are the country codes of the different countries, and what are the languages spoken by the greatest percentage of people for each?","CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT LANGUAGE ,  CountryCode ,  max(Percentage) FROM countrylanguage GROUP BY CountryCode","SELECT CountryCode ,  Language FROM countrylanguage ORDER BY Percentage DESC LIMIT 1",,,,,pending
+dev-789,world_1,"Give the name, year of independence, and surface area of the country that has the lowest population.","CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT Name ,  SurfaceArea ,  IndepYear FROM country ORDER BY Population LIMIT 1","SELECT Name ,  IndepYear ,  SurfaceArea FROM country ORDER BY Population ASC LIMIT 1",,,,,pending
+dev-808,world_1,What are the names of the countries that are in the continent of Europe and have a population of 80000?,"CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT Name FROM country WHERE continent  =  ""Europe"" AND Population  =  ""80000""",SELECT Name FROM country WHERE Continent  =  'Europe' AND Population  >  80000,,,,,pending
+dev-957,dog_kennels,Find the first names of owners living in Virginia and the names of dogs they own.,"CREATE TABLE ""Breeds"" (""breed_code"" text PRIMARY KEY, ""breed_name"" text);
+CREATE TABLE ""Charges"" (""charge_id"" number PRIMARY KEY, ""charge_type"" text, ""charge_amount"" number);
+CREATE TABLE ""Sizes"" (""size_code"" text PRIMARY KEY, ""size_description"" text);
+CREATE TABLE ""Treatment_Types"" (""treatment_type_code"" text PRIMARY KEY, ""treatment_type_description"" text);
+CREATE TABLE ""Owners"" (""owner_id"" number PRIMARY KEY, ""first_name"" text, ""last_name"" text, ""street"" text, ""city"" text, ""state"" text, ""zip_code"" text, ""email_address"" text, ""home_phone"" text, ""cell_number"" text);
+CREATE TABLE ""Dogs"" (""dog_id"" number PRIMARY KEY, ""owner_id"" number, ""abandoned_yn"" text, ""breed_code"" text, ""size_code"" text, ""name"" text, ""age"" text, ""date_of_birth"" time, ""gender"" text, ""weight"" text, ""date_arrived"" time, ""date_adopted"" time, ""date_departed"" time);
+CREATE TABLE ""Professionals"" (""professional_id"" number PRIMARY KEY, ""role_code"" text, ""first_name"" text, ""street"" text, ""city"" text, ""state"" text, ""zip_code"" text, ""last_name"" text, ""email_address"" text, ""home_phone"" text, ""cell_number"" text);
+CREATE TABLE ""Treatments"" (""treatment_id"" number PRIMARY KEY, ""dog_id"" number, ""professional_id"" number, ""treatment_type_code"" text, ""date_of_treatment"" time, ""cost_of_treatment"" number);
+-- Foreign key: ""Dogs"".""owner_id"" = ""Owners"".""owner_id""
+-- Foreign key: ""Dogs"".""owner_id"" = ""Owners"".""owner_id""
+-- Foreign key: ""Dogs"".""size_code"" = ""Sizes"".""size_code""
+-- Foreign key: ""Dogs"".""breed_code"" = ""Breeds"".""breed_code""
+-- Foreign key: ""Treatments"".""dog_id"" = ""Dogs"".""dog_id""
+-- Foreign key: ""Treatments"".""professional_id"" = ""Professionals"".""professional_id""
+-- Foreign key: ""Treatments"".""treatment_type_code"" = ""Treatment_Types"".""treatment_type_code""","SELECT T1.first_name ,  T2.name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id WHERE T1.state  =  'Virginia'","SELECT T1.first_name ,  T2.name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id WHERE T1.state  =  'VA'",,,,,pending
+dev-578,student_transcripts_tracking,What are the different addresses that have students living there?,"CREATE TABLE ""Addresses"" (""address_id"" number PRIMARY KEY, ""line_1"" text, ""line_2"" text, ""line_3"" text, ""city"" text, ""zip_postcode"" text, ""state_province_county"" text, ""country"" text, ""other_address_details"" text);
+CREATE TABLE ""Courses"" (""course_id"" number PRIMARY KEY, ""course_name"" text, ""course_description"" text, ""other_details"" text);
+CREATE TABLE ""Departments"" (""department_id"" number PRIMARY KEY, ""department_name"" text, ""department_description"" text, ""other_details"" text);
+CREATE TABLE ""Degree_Programs"" (""degree_program_id"" number PRIMARY KEY, ""department_id"" number, ""degree_summary_name"" text, ""degree_summary_description"" text, ""other_details"" text);
+CREATE TABLE ""Sections"" (""section_id"" number PRIMARY KEY, ""course_id"" number, ""section_name"" text, ""section_description"" text, ""other_details"" text);
+CREATE TABLE ""Semesters"" (""semester_id"" number PRIMARY KEY, ""semester_name"" text, ""semester_description"" text, ""other_details"" text);
+CREATE TABLE ""Students"" (""student_id"" number PRIMARY KEY, ""current_address_id"" number, ""permanent_address_id"" number, ""first_name"" text, ""middle_name"" text, ""last_name"" text, ""cell_mobile_number"" text, ""email_address"" text, ""ssn"" text, ""date_first_registered"" time, ""date_left"" time, ""other_student_details"" text);
+CREATE TABLE ""Student_Enrolment"" (""student_enrolment_id"" number PRIMARY KEY, ""degree_program_id"" number, ""semester_id"" number, ""student_id"" number, ""other_details"" text);
+CREATE TABLE ""Student_Enrolment_Courses"" (""student_course_id"" number PRIMARY KEY, ""course_id"" number, ""student_enrolment_id"" number);
+CREATE TABLE ""Transcripts"" (""transcript_id"" number PRIMARY KEY, ""transcript_date"" time, ""other_details"" text);
+CREATE TABLE ""Transcript_Contents"" (""student_course_id"" number, ""transcript_id"" number);
+-- Foreign key: ""Degree_Programs"".""department_id"" = ""Departments"".""department_id""
+-- Foreign key: ""Sections"".""course_id"" = ""Courses"".""course_id""
+-- Foreign key: ""Students"".""permanent_address_id"" = ""Addresses"".""address_id""
+-- Foreign key: ""Students"".""current_address_id"" = ""Addresses"".""address_id""
+-- Foreign key: ""Student_Enrolment"".""student_id"" = ""Students"".""student_id""
+-- Foreign key: ""Student_Enrolment"".""semester_id"" = ""Semesters"".""semester_id""
+-- Foreign key: ""Student_Enrolment"".""degree_program_id"" = ""Degree_Programs"".""degree_program_id""
+-- Foreign key: ""Student_Enrolment_Courses"".""student_enrolment_id"" = ""Student_Enrolment"".""student_enrolment_id""
+-- Foreign key: ""Student_Enrolment_Courses"".""course_id"" = ""Courses"".""course_id""
+-- Foreign key: ""Transcript_Contents"".""transcript_id"" = ""Transcripts"".""transcript_id""
+-- Foreign key: ""Transcript_Contents"".""student_course_id"" = ""Student_Enrolment_Courses"".""student_course_id""",SELECT count(DISTINCT current_address_id) FROM Students,"SELECT DISTINCT T1.address_id ,  T1.line_1 FROM Addresses AS T1 JOIN Students AS T2 ON T1.address_id  =  T2.current_address_id UNION SELECT DISTINCT T1.address_id ,  T1.line_1 FROM Addresses AS T1 JOIN Students AS T2 ON T1.address_id  =  T2.permanent_address_id",,,,,pending
+dev-362,cre_Doc_Template_Mgt,What are the details for the paragraph that includes the text 'Korea ' ?,"CREATE TABLE ""Ref_Template_Types"" (""Template_Type_Code"" text PRIMARY KEY, ""Template_Type_Description"" text);
+CREATE TABLE ""Templates"" (""Template_ID"" number PRIMARY KEY, ""Version_Number"" number, ""Template_Type_Code"" text, ""Date_Effective_From"" time, ""Date_Effective_To"" time, ""Template_Details"" text);
+CREATE TABLE ""Documents"" (""Document_ID"" number PRIMARY KEY, ""Template_ID"" number, ""Document_Name"" text, ""Document_Description"" text, ""Other_Details"" text);
+CREATE TABLE ""Paragraphs"" (""Paragraph_ID"" number PRIMARY KEY, ""Document_ID"" number, ""Paragraph_Text"" text, ""Other_Details"" text);
+-- Foreign key: ""Templates"".""Template_Type_Code"" = ""Ref_Template_Types"".""Template_Type_Code""
+-- Foreign key: ""Documents"".""Template_ID"" = ""Templates"".""Template_ID""
+-- Foreign key: ""Paragraphs"".""Document_ID"" = ""Documents"".""Document_ID""",select other_details from paragraphs where paragraph_text like 'korea',SELECT T1.paragraph_text FROM paragraphs AS T1 JOIN documents AS T2 ON T1.document_id  =  T2.document_id WHERE T1.paragraph_text LIKE '%Korea%',,,,,pending
+dev-624,tvshow,"What is the name of the series that has the episode ""A Love of a Lifetime""?","CREATE TABLE ""TV_Channel"" (""id"" text PRIMARY KEY, ""series_name"" text, ""Country"" text, ""Language"" text, ""Content"" text, ""Pixel_aspect_ratio_PAR"" text, ""Hight_definition_TV"" text, ""Pay_per_view_PPV"" text, ""Package_Option"" text);
+CREATE TABLE ""TV_series"" (""id"" number PRIMARY KEY, ""Episode"" text, ""Air_Date"" text, ""Rating"" text, ""Share"" number, ""18_49_Rating_Share"" text, ""Viewers_m"" text, ""Weekly_Rank"" number, ""Channel"" text);
+CREATE TABLE ""Cartoon"" (""id"" number PRIMARY KEY, ""Title"" text, ""Directed_by"" text, ""Written_by"" text, ""Original_air_date"" text, ""Production_code"" number, ""Channel"" text);
+-- Foreign key: ""TV_series"".""Channel"" = ""TV_Channel"".""id""
+-- Foreign key: ""Cartoon"".""Channel"" = ""TV_Channel"".""id""","SELECT T1.series_name FROM TV_Channel AS T1 JOIN TV_series AS T2 ON T1.id = T2.Channel WHERE T2.Episode = ""A Love of a Lifetime"";","SELECT T2.episode FROM Cartoon AS T1 JOIN TV_series AS T2 ON T1.id  =  T2.channel WHERE T1.title  =  ""A Love of a Lifetime""",,,,,pending
+dev-756,world_1,Which language is the most popular on the Asian continent?,"CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Continent  =  ""Asia"" GROUP BY T2.Language ORDER BY COUNT (*) DESC LIMIT 1",SELECT T1.Language FROM country AS T2 JOIN countrylanguage AS T1 ON T1.CountryCode  =  T2.Code WHERE T2.Continent  =  'Asia' ORDER BY T1.Percentage DESC LIMIT 1,,,,,pending
+dev-453,wta_1,Find the first name and country code of the oldest player.,"CREATE TABLE ""players"" (""player_id"" number PRIMARY KEY, ""first_name"" text, ""last_name"" text, ""hand"" text, ""birth_date"" time, ""country_code"" text);
+CREATE TABLE ""matches"" (""best_of"" number, ""draw_size"" number, ""loser_age"" number, ""loser_entry"" text, ""loser_hand"" text, ""loser_ht"" number, ""loser_id"" number, ""loser_ioc"" text, ""loser_name"" text, ""loser_rank"" number, ""loser_rank_points"" number, ""loser_seed"" number, ""match_num"" number, ""minutes"" number, ""round"" text, ""score"" text, ""surface"" text, ""tourney_date"" time, ""tourney_id"" text, ""tourney_level"" text, ""tourney_name"" text, ""winner_age"" number, ""winner_entry"" text, ""winner_hand"" text, ""winner_ht"" number, ""winner_id"" number, ""winner_ioc"" text, ""winner_name"" text, ""winner_rank"" number, ""winner_rank_points"" number, ""winner_seed"" number, ""year"" number);
+CREATE TABLE ""rankings"" (""ranking_date"" time, ""ranking"" number, ""player_id"" number, ""ranking_points"" number, ""tours"" number);
+-- Foreign key: ""matches"".""winner_id"" = ""players"".""player_id""
+-- Foreign key: ""matches"".""loser_id"" = ""players"".""player_id""
+-- Foreign key: ""rankings"".""player_id"" = ""players"".""player_id""","SELECT first_name ,  country_code FROM players ORDER BY birth_date LIMIT 1","SELECT first_name ,  country_code FROM players ORDER BY birth_date DESC LIMIT 1",,,,,pending
+dev-105,car_1,How many car makers are there in each continents? List the continent name and the count.,"CREATE TABLE ""continents"" (""ContId"" number PRIMARY KEY, ""Continent"" text);
+CREATE TABLE ""countries"" (""CountryId"" number PRIMARY KEY, ""CountryName"" text, ""Continent"" number);
+CREATE TABLE ""car_makers"" (""Id"" number PRIMARY KEY, ""Maker"" text, ""FullName"" text, ""Country"" text);
+CREATE TABLE ""model_list"" (""ModelId"" number PRIMARY KEY, ""Maker"" number, ""Model"" text);
+CREATE TABLE ""car_names"" (""MakeId"" number PRIMARY KEY, ""Model"" text, ""Make"" text);
+CREATE TABLE ""cars_data"" (""Id"" number PRIMARY KEY, ""MPG"" text, ""Cylinders"" number, ""Edispl"" number, ""Horsepower"" text, ""Weight"" number, ""Accelerate"" number, ""Year"" number);
+-- Foreign key: ""countries"".""Continent"" = ""continents"".""ContId""
+-- Foreign key: ""car_makers"".""Country"" = ""countries"".""CountryId""
+-- Foreign key: ""model_list"".""Maker"" = ""car_makers"".""Id""
+-- Foreign key: ""car_names"".""Model"" = ""model_list"".""Model""
+-- Foreign key: ""cars_data"".""Id"" = ""car_names"".""MakeId""","SELECT T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.continent JOIN car_makers AS T3 ON T2.CountryId  =  T3.Country GROUP BY T1.Continent;","SELECT T1.continent ,  COUNT(*) FROM continents AS T1 JOIN countries AS T2 ON T1.ContId  =  T2.Continent GROUP BY T1.continent",,,,,pending
+dev-287,employee_hire_evaluation,Find the number of employees hired in each shop; show the shop name as well.,"CREATE TABLE ""employee"" (""Employee_ID"" number PRIMARY KEY, ""Name"" text, ""Age"" number, ""City"" text);
+CREATE TABLE ""shop"" (""Shop_ID"" number PRIMARY KEY, ""Name"" text, ""Location"" text, ""District"" text, ""Number_products"" number, ""Manager_name"" text);
+CREATE TABLE ""hiring"" (""Shop_ID"" number, ""Employee_ID"" number PRIMARY KEY, ""Start_from"" text, ""Is_full_time"" others);
+CREATE TABLE ""evaluation"" (""Employee_ID"" text PRIMARY KEY, ""Year_awarded"" text, ""Bonus"" number);
+-- Foreign key: ""hiring"".""Employee_ID"" = ""employee"".""Employee_ID""
+-- Foreign key: ""hiring"".""Shop_ID"" = ""shop"".""Shop_ID""
+-- Foreign key: ""evaluation"".""Employee_ID"" = ""employee"".""Employee_ID""","SELECT count(*) ,  t2.name FROM hiring AS t1 JOIN shop AS t2 ON t1.shop_id  =  t2.shop_id GROUP BY t2.name","SELECT T2.name ,  count(*) FROM hiring AS T1 JOIN shop AS T2 ON T1.shop_id  =  T2.shop_id GROUP BY T1.shop_id",,,,,pending
+dev-807,world_1,Count the number of countries in Asia.,"CREATE TABLE ""city"" (""ID"" number PRIMARY KEY, ""Name"" text, ""CountryCode"" text, ""District"" text, ""Population"" number);
+CREATE TABLE ""sqlite_sequence"" (""name"" text, ""seq"" text);
+CREATE TABLE ""country"" (""Code"" text PRIMARY KEY, ""Name"" text, ""Continent"" text, ""Region"" text, ""SurfaceArea"" number, ""IndepYear"" number, ""Population"" number, ""LifeExpectancy"" number, ""GNP"" number, ""GNPOld"" number, ""LocalName"" text, ""GovernmentForm"" text, ""HeadOfState"" text, ""Capital"" number, ""Code2"" text);
+CREATE TABLE ""countrylanguage"" (""CountryCode"" text PRIMARY KEY, ""Language"" text, ""IsOfficial"" text, ""Percentage"" number);
+-- Foreign key: ""city"".""CountryCode"" = ""country"".""Code""
+-- Foreign key: ""countrylanguage"".""CountryCode"" = ""country"".""Code""","SELECT count(*) FROM country WHERE continent  =  ""Asia""",SELECT count(*) FROM country WHERE region  =  'Asia',,,,,pending
+dev-954,dog_kennels,List the names of the dogs of the rarest breed and the treatment dates of them.,"CREATE TABLE ""Breeds"" (""breed_code"" text PRIMARY KEY, ""breed_name"" text);
+CREATE TABLE ""Charges"" (""charge_id"" number PRIMARY KEY, ""charge_type"" text, ""charge_amount"" number);
+CREATE TABLE ""Sizes"" (""size_code"" text PRIMARY KEY, ""size_description"" text);
+CREATE TABLE ""Treatment_Types"" (""treatment_type_code"" text PRIMARY KEY, ""treatment_type_description"" text);
+CREATE TABLE ""Owners"" (""owner_id"" number PRIMARY KEY, ""first_name"" text, ""last_name"" text, ""street"" text, ""city"" text, ""state"" text, ""zip_code"" text, ""email_address"" text, ""home_phone"" text, ""cell_number"" text);
+CREATE TABLE ""Dogs"" (""dog_id"" number PRIMARY KEY, ""owner_id"" number, ""abandoned_yn"" text, ""breed_code"" text, ""size_code"" text, ""name"" text, ""age"" text, ""date_of_birth"" time, ""gender"" text, ""weight"" text, ""date_arrived"" time, ""date_adopted"" time, ""date_departed"" time);
+CREATE TABLE ""Professionals"" (""professional_id"" number PRIMARY KEY, ""role_code"" text, ""first_name"" text, ""street"" text, ""city"" text, ""state"" text, ""zip_code"" text, ""last_name"" text, ""email_address"" text, ""home_phone"" text, ""cell_number"" text);
+CREATE TABLE ""Treatments"" (""treatment_id"" number PRIMARY KEY, ""dog_id"" number, ""professional_id"" number, ""treatment_type_code"" text, ""date_of_treatment"" time, ""cost_of_treatment"" number);
+-- Foreign key: ""Dogs"".""owner_id"" = ""Owners"".""owner_id""
+-- Foreign key: ""Dogs"".""owner_id"" = ""Owners"".""owner_id""
+-- Foreign key: ""Dogs"".""size_code"" = ""Sizes"".""size_code""
+-- Foreign key: ""Dogs"".""breed_code"" = ""Breeds"".""breed_code""
+-- Foreign key: ""Treatments"".""dog_id"" = ""Dogs"".""dog_id""
+-- Foreign key: ""Treatments"".""professional_id"" = ""Professionals"".""professional_id""
+-- Foreign key: ""Treatments"".""treatment_type_code"" = ""Treatment_Types"".""treatment_type_code""","SELECT T1.name ,  T2.date_of_treatment FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id  =  T2.dog_id WHERE T1.breed_code  =  ( SELECT breed_code FROM Dogs GROUP BY breed_code ORDER BY count(*) ASC LIMIT 1 )","SELECT T1.name ,  T2.date_of_treatment FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id  =  T2.dog_id WHERE T1.breed_code  =  (SELECT T3.breed_code FROM Breeds AS T3 GROUP BY T3.breed_code ORDER BY count(*) DESC LIMIT 1)",,,,,pending
+dev-519,student_transcripts_tracking,How many different degree names are offered?,"CREATE TABLE ""Addresses"" (""address_id"" number PRIMARY KEY, ""line_1"" text, ""line_2"" text, ""line_3"" text, ""city"" text, ""zip_postcode"" text, ""state_province_county"" text, ""country"" text, ""other_address_details"" text);
+CREATE TABLE ""Courses"" (""course_id"" number PRIMARY KEY, ""course_name"" text, ""course_description"" text, ""other_details"" text);
+CREATE TABLE ""Departments"" (""department_id"" number PRIMARY KEY, ""department_name"" text, ""department_description"" text, ""other_details"" text);
+CREATE TABLE ""Degree_Programs"" (""degree_program_id"" number PRIMARY KEY, ""department_id"" number, ""degree_summary_name"" text, ""degree_summary_description"" text, ""other_details"" text);
+CREATE TABLE ""Sections"" (""section_id"" number PRIMARY KEY, ""course_id"" number, ""section_name"" text, ""section_description"" text, ""other_details"" text);
+CREATE TABLE ""Semesters"" (""semester_id"" number PRIMARY KEY, ""semester_name"" text, ""semester_description"" text, ""other_details"" text);
+CREATE TABLE ""Students"" (""student_id"" number PRIMARY KEY, ""current_address_id"" number, ""permanent_address_id"" number, ""first_name"" text, ""middle_name"" text, ""last_name"" text, ""cell_mobile_number"" text, ""email_address"" text, ""ssn"" text, ""date_first_registered"" time, ""date_left"" time, ""other_student_details"" text);
+CREATE TABLE ""Student_Enrolment"" (""student_enrolment_id"" number PRIMARY KEY, ""degree_program_id"" number, ""semester_id"" number, ""student_id"" number, ""other_details"" text);
+CREATE TABLE ""Student_Enrolment_Courses"" (""student_course_id"" number PRIMARY KEY, ""course_id"" number, ""student_enrolment_id"" number);
+CREATE TABLE ""Transcripts"" (""transcript_id"" number PRIMARY KEY, ""transcript_date"" time, ""other_details"" text);
+CREATE TABLE ""Transcript_Contents"" (""student_course_id"" number, ""transcript_id"" number);
+-- Foreign key: ""Degree_Programs"".""department_id"" = ""Departments"".""department_id""
+-- Foreign key: ""Sections"".""course_id"" = ""Courses"".""course_id""
+-- Foreign key: ""Students"".""permanent_address_id"" = ""Addresses"".""address_id""
+-- Foreign key: ""Students"".""current_address_id"" = ""Addresses"".""address_id""
+-- Foreign key: ""Student_Enrolment"".""student_id"" = ""Students"".""student_id""
+-- Foreign key: ""Student_Enrolment"".""semester_id"" = ""Semesters"".""semester_id""
+-- Foreign key: ""Student_Enrolment"".""degree_program_id"" = ""Degree_Programs"".""degree_program_id""
+-- Foreign key: ""Student_Enrolment_Courses"".""student_enrolment_id"" = ""Student_Enrolment"".""student_enrolment_id""
+-- Foreign key: ""Student_Enrolment_Courses"".""course_id"" = ""Courses"".""course_id""
+-- Foreign key: ""Transcript_Contents"".""transcript_id"" = ""Transcripts"".""transcript_id""
+-- Foreign key: ""Transcript_Contents"".""student_course_id"" = ""Student_Enrolment_Courses"".""student_course_id""",SELECT count(DISTINCT degree_summary_name) FROM Degree_Programs,SELECT count(DISTINCT department_name) FROM Departments;,,,,,pending

@@ -1,0 +1,70 @@
+{
+  "protocol": "Union of reference failures excluded from both execution scores",
+  "excluded_ids": [
+    "dev-455",
+    "dev-456",
+    "dev-459"
+  ],
+  "execution_n": 1031,
+  "test_n": 1034,
+  "paired_outcomes": {
+    "both_correct": 509,
+    "both_wrong": 260,
+    "corrected": 201,
+    "regressed": 61
+  },
+  "models": {
+    "base": {
+      "correct": 570,
+      "execution_accuracy": 0.5528612997090203,
+      "exact_match": 0.2620889748549323,
+      "errors": {
+        "schema": 224,
+        "semantic_review": 223,
+        "execution_other": 11,
+        "resource_limit": 3
+      }
+    },
+    "selected": {
+      "correct": 710,
+      "execution_accuracy": 0.6886517943743938,
+      "exact_match": 0.437137330754352,
+      "errors": {
+        "schema": 92,
+        "semantic_review": 228,
+        "resource_limit": 1
+      }
+    }
+  },
+  "gain_percentage_points": 13.579049466537352,
+  "paired_database_cluster_bootstrap": {
+    "replicates": 10000,
+    "seed": 42,
+    "databases": 20,
+    "gain_pp_ci95": [
+      9.528790560162163,
+      17.966147013504937
+    ],
+    "interpretation": "Percentile interval from resampling database clusters with replacement, retaining question-weighted accuracy. Sampling uncertainty conditional on these fixed model runs; not training-seed or evaluator-timeout uncertainty."
+  },
+  "reference_failures": [
+    {
+      "id": "dev-455",
+      "db_id": "wta_1",
+      "base_error": "row_limit",
+      "selected_error": "row_limit"
+    },
+    {
+      "id": "dev-456",
+      "db_id": "wta_1",
+      "base_error": "row_limit",
+      "selected_error": "row_limit"
+    },
+    {
+      "id": "dev-459",
+      "db_id": "wta_1",
+      "base_error": null,
+      "selected_error": "interrupted"
+    }
+  ]
+}

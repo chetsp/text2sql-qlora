@@ -1,0 +1,16 @@
+{
+  "n": 1034,
+  "exact_match": 0.437137330754352,
+  "execution_n": 1031,
+  "execution_accuracy": 0.6886517943743938,
+  "reference_errors": 3,
+  "categories": {
+    "correct": 710,
+    "semantic_review": 228,
+    "schema": 92,
+    "resource_limit": 1,
+    "reference_error": 3
+  },
+  "data_sha256": "4cbbf3c88920ea9fc6d699d43fb07b892837e917ba2401df6b9c60ca9d5e6cff",
+  "prediction_sha256": "9012475f1088bee0cc890b0a93d767567e9f1a72ffd2a295fc7a9abd792bdf00"
+}

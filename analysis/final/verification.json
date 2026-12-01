@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "All nine validation summaries exactly reproduce from saved per-question scores; normalized exact match independently recomputed; shared IDs/hash verified.",
+    "Held-out data/prediction hashes, 1,034 unique IDs, references, extracted predictions, exact-match flags, original metric summaries, and selected config verified."
+  ],
+  "limits": [
+    "No SQLite databases, model weights, training/validation JSONL, or environment.txt files were supplied; SQL execution and training were not rerun.",
+    "Source and training/validation data hashes are recorded provenance, not independently recomputed from missing source files."
+  ]
+}

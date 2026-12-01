@@ -1,0 +1,17 @@
+{
+  "ids": [
+    "dev-659",
+    "dev-687",
+    "dev-50",
+    "dev-1029",
+    "dev-866",
+    "dev-195",
+    "dev-52",
+    "dev-80",
+    "dev-388",
+    "dev-894",
+    "dev-1000",
+    "dev-647"
+  ],
+  "rule": "Short-schema examples, distinct database within each outcome: 4 corrections, 3 regressions, 3 persistent failures, 2 shared successes. Curated for explanation, not an unbiased error sample."
+}

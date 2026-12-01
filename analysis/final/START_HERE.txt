@@ -1,0 +1,29 @@
+ANALYSIS HANDOFF — Chetana Patel, QLoRA Text-to-SQL
+
+Completed from supplied experiment archive
+- Audited all nine validation summaries against per-question scores and recomputed normalized exact-match flags.
+- Verified held-out file/prediction hashes, unique IDs, reference SQL alignment, selection config, and union-exclusion comparison.
+- Common held-out execution subset: 1,031 questions. Baseline 570 correct (55.2861%); selected 710 correct (68.8652%); gain 13.5790 percentage points.
+- Full-set exact match: 271/1,034 (26.2089%) versus 452/1,034 (43.7137%).
+- Paired outcomes: 201 corrected, 61 regressed, 509 both correct, 260 both wrong.
+- Improvements in 18/20 databases; two regressions remain.
+- Database-cluster bootstrap 95% percentile interval for gain: 9.53–17.97 pp. Fixed models, 10,000 replicates, seed 42. Not a multi-training-seed result.
+- Seven PNG/PDF figures plus CSV tables, resource metadata, and input hashes.
+- Seven-page report draft in report/final-report-draft.pdf and editable .docx.
+
+NEXT: manual error review
+Open semantic_review_sample_40.csv in Excel or another spreadsheet editor. This is a seed-42 simple random sample from the 228 executable semantic mismatches of the selected model, not a sample of every failure category. Label primary_category, secondary_categories, notes, reviewer, review_status. Suggested labels and sampling IDs are in review_sampling.json. Keep the sampling population/denominator explicit. Do not report aggregate semantic-category percentages until labels have been checked. Short SQL examples can have ambiguous questions or reference artifacts; mark ambiguous_or_reference_issue rather than forcing a model-error label.
+
+DEMO
+Use demo-comparison-showcase.json (12 curated real records) or demo-comparison-all.json (all 1,031 commonly scored questions). In the existing Query Lab website select Recorded comparison, then Import comparison JSON. Files remain in browser memory. Correctness labels are recorded results; the website does not execute SQL. annotated_case_studies.json includes qualitative explanations for the curated examples, not independently re-executed diagnoses. See DATA_NOTICE.txt before broader sharing. Live inference is not connected.
+
+REPRODUCE
+Install the repository and its plotting dependencies, and run from the repository root:
+python scripts/analyze_results_archive.py --input /path/to/extracted-project-results --output analysis/final
+python scripts/build_final_report.py
+Report generation also requires reportlab, python-docx, and pillow. The supplied tar archive should be safely extracted first. No GPU is required for this analysis. Analysis scripts do not load model weights or run SQL.
+
+LIMITS AND SUBMISSION CHECKS
+The bundle contains no adapter weights, checkpoint state, SQLite databases, original training/validation JSONL, or per-run environment.txt files. Metric summaries were reproduced from saved outputs, not freshly executed on databases. Preserve missing artifacts separately outside scratch. Complete course-specific formatting and license/provenance review. Selected checkpoint identity was inferred from configured saving behavior and loss history; only the rank-16 Q/V checkpoint was explicitly verified in the earlier conversation. The draft does not falsely label semantic annotation, seed repeats, live inference, or official Spider evaluation as completed.
+
+Original evidence summaries and hashes are in evidence/. Original raw outputs were not modified. All plots use actual supplied measurements. Report references identify methods and libraries; DATA_NOTICE.txt retains Spider attribution for dataset excerpts.

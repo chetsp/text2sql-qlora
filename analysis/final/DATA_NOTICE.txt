@@ -1,0 +1,5 @@
+Source: Original Spider benchmark, Yu et al. (2018), https://yale-lily.github.io/spider.
+The upstream dataset page identifies CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Demo and review artifacts contain excerpts from supplied Spider questions, schemas, and reference SQL, paired with actual model predictions. Retain upstream attribution and applicable ShareAlike terms for dataset-derived content. No SQLite databases or model weights are included.
+Model outputs and correctness labels are taken from the user's saved experiment files. Qualitative notes are analysis, not database re-execution. Do not present recorded outputs as live inference.
+The repository is private; do not make dataset excerpts public without completing the upstream license/provenance review.

@@ -1,0 +1,46 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+    "quantize": true,
+    "seed": 42,
+    "rank": 16,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "train_fraction": 1.0,
+    "template": "plain",
+    "max_length": 2048,
+    "max_new_tokens": 256,
+    "epochs": 3,
+    "learning_rate": 0.0002,
+    "gradient_accumulation_steps": 16
+  },
+  "token_counts": {
+    "train": {
+      "selected": 6166,
+      "kept": 6084,
+      "overlength": 82
+    },
+    "validation": {
+      "selected": 834,
+      "kept": 834,
+      "overlength": 0
+    }
+  },
+  "seconds": 7753.682648181915,
+  "resolved_model_commit": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+  "data_hashes": {
+    "train": "de1cb02031886a1c3402f20ad4d7f9a26b2474875737dc67aaecff4958e1863d",
+    "validation": "9ecff1f5d22016a407cb32e85ea46758f4746bd9da7968bb60af2f14a40825d6"
+  },
+  "gpu": "NVIDIA A100-SXM4-80GB MIG 3g.40gb",
+  "peak_gpu_allocated_bytes": 5259075584,
+  "trainable_parameters": 18464768
+}

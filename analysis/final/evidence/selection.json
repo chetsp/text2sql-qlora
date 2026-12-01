@@ -1,0 +1,48 @@
+{
+  "selection_basis": "Highest observed validation execution accuracy",
+  "validation_execution_accuracy": 0.6402877697841727,
+  "adapter": "runs/all_linear/adapter",
+  "evaluation_split": "Spider public dev, reserved as local test",
+  "test_questions": 1034,
+  "baseline_config": {
+    "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+    "quantize": true,
+    "seed": 42,
+    "rank": 16,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "train_fraction": 1.0,
+    "template": "plain",
+    "max_length": 2048,
+    "max_new_tokens": 256,
+    "epochs": 3,
+    "learning_rate": 0.0002,
+    "gradient_accumulation_steps": 16
+  },
+  "selected_config": {
+    "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+    "quantize": true,
+    "seed": 42,
+    "rank": 16,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "train_fraction": 1.0,
+    "template": "plain",
+    "max_length": 2048,
+    "max_new_tokens": 256,
+    "epochs": 3,
+    "learning_rate": 0.0002,
+    "gradient_accumulation_steps": 16
+  }
+}

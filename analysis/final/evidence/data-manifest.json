@@ -1,0 +1,27 @@
+{
+  "source": "Spider local distribution",
+  "seed": 42,
+  "protocol": "train database holdout validation; public dev local test",
+  "source_sha256": {
+    "train_spider.json": "c43d0d72e59e1a9e1a60837da9bf70d5a6277226bdb7f634d544f380646f527a",
+    "dev.json": "30d64a3fccde493226df79687aed9e4a1c0129525baf44f29c0573d914d758a4",
+    "tables.json": "61bb20aa401f03164e2d7f3b16509b7b5f79cc9c943ca7bd159046df1159e2ed"
+  },
+  "splits": {
+    "train": {
+      "rows": 6166,
+      "databases": 126,
+      "sha256": "de1cb02031886a1c3402f20ad4d7f9a26b2474875737dc67aaecff4958e1863d"
+    },
+    "validation": {
+      "rows": 834,
+      "databases": 14,
+      "sha256": "9ecff1f5d22016a407cb32e85ea46758f4746bd9da7968bb60af2f14a40825d6"
+    },
+    "test": {
+      "rows": 1034,
+      "databases": 20,
+      "sha256": "4cbbf3c88920ea9fc6d699d43fb07b892837e917ba2401df6b9c60ca9d5e6cff"
+    }
+  }
+}
