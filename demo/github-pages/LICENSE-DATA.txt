@@ -1,0 +1,6 @@
+Dataset-derived questions, schemas and reference SQL in data/showcase.json:
+Spider, Yu et al. (2018), https://yale-lily.github.io/spider
+Creative Commons Attribution-ShareAlike 4.0 International:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Excerpts have been selected and paired with model-generated SQL and recorded correctness labels. The selection is curated for demonstration and is not an unbiased performance sample. The aggregate performance table uses the full described evaluation sets. No original database files or weights are redistributed.
