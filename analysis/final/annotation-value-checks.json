@@ -1,0 +1,749 @@
+{
+  "dev-214": {
+    "database": "flight_2",
+    "checks": [
+      {
+        "query": "SELECT Airline, Abbreviation FROM airlines WHERE lower(Airline) LIKE '%jetblue%' OR lower(Abbreviation) LIKE '%jetblue%' LIMIT 20",
+        "columns": [
+          "Airline",
+          "Abbreviation"
+        ],
+        "rows": [
+          [
+            "JetBlue Airways",
+            "JetBlue"
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  },
+  "dev-448": {
+    "database": "wta_1",
+    "checks": [
+      {
+        "query": "SELECT DISTINCT winner_name FROM matches WHERE year IN (2013,2016) LIMIT 20",
+        "columns": [
+          "winner_name"
+        ],
+        "rows": [
+          [
+            "Serena Williams"
+          ],
+          [
+            "Petra Kvitova"
+          ],
+          [
+            "Angelique Kerber"
+          ],
+          [
+            "Na Li"
+          ],
+          [
+            "Victoria Azarenka"
+          ],
+          [
+            "Jelena Jankovic"
+          ],
+          [
+            "Sara Errani"
+          ],
+          [
+            "Sloane Stephens"
+          ],
+          [
+            "Alize Cornet"
+          ],
+          [
+            "Simona Halep"
+          ],
+          [
+            "Ekaterina Makarova"
+          ],
+          [
+            "Madison Keys"
+          ],
+          [
+            "Agnieszka Radwanska"
+          ],
+          [
+            "Venus Williams"
+          ],
+          [
+            "Misaki Doi"
+          ],
+          [
+            "Roberta Vinci"
+          ],
+          [
+            "Yanina Wickmayer"
+          ],
+          [
+            "Carla Suarez Navarro"
+          ],
+          [
+            "Karolina Pliskova"
+          ],
+          [
+            "Svetlana Kuznetsova"
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "query": "SELECT first_name,last_name FROM players LIMIT 20",
+        "columns": [
+          "first_name",
+          "last_name"
+        ],
+        "rows": [
+          [
+            "Martina",
+            "Hingis"
+          ],
+          [
+            "Mirjana",
+            "Lucic"
+          ],
+          [
+            "Justine",
+            "Henin"
+          ],
+          [
+            "Kerry Anne",
+            "Guse"
+          ],
+          [
+            "Jolene",
+            "Watanabe Giltz"
+          ],
+          [
+            "Karina",
+            "Habsudova"
+          ],
+          [
+            "Silvija",
+            "Talaja"
+          ],
+          [
+            "Alicia",
+            "Molik"
+          ],
+          [
+            "Tamarine",
+            "Tanasugarn"
+          ],
+          [
+            "Rita",
+            "Grande"
+          ],
+          [
+            "Katarina",
+            "Srebotnik"
+          ],
+          [
+            "Jana",
+            "Nejedly"
+          ],
+          [
+            "Angelica",
+            "Gavaldon"
+          ],
+          [
+            "Tzipi",
+            "Obziler"
+          ],
+          [
+            "Petra",
+            "Mandula"
+          ],
+          [
+            "Sandrine",
+            "Testud"
+          ],
+          [
+            "Arantxa",
+            "Sanchez Vicario"
+          ],
+          [
+            "Julia",
+            "Abe"
+          ],
+          [
+            "Alexandra",
+            "Fusai"
+          ],
+          [
+            "Lisa",
+            "Raymond"
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  },
+  "dev-114": {
+    "database": "car_1",
+    "checks": [
+      {
+        "query": "SELECT CountryId,CountryName FROM countries WHERE lower(CountryName)='france' LIMIT 20",
+        "columns": [
+          "CountryId",
+          "CountryName"
+        ],
+        "rows": [
+          [
+            3,
+            "france"
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "query": "SELECT Country,typeof(Country) FROM car_makers LIMIT 20",
+        "columns": [
+          "Country",
+          "typeof(Country)"
+        ],
+        "rows": [
+          [
+            "1",
+            "text"
+          ],
+          [
+            "2",
+            "text"
+          ],
+          [
+            "2",
+            "text"
+          ],
+          [
+            "1",
+            "text"
+          ],
+          [
+            "1",
+            "text"
+          ],
+          [
+            "1",
+            "text"
+          ],
+          [
+            "3",
+            "text"
+          ],
+          [
+            "4",
+            "text"
+          ],
+          [
+            "5",
+            "text"
+          ],
+          [
+            "4",
+            "text"
+          ],
+          [
+            "4",
+            "text"
+          ],
+          [
+            "2",
+            "text"
+          ],
+          [
+            "2",
+            "text"
+          ],
+          [
+            "3",
+            "text"
+          ],
+          [
+            "3",
+            "text"
+          ],
+          [
+            "6",
+            "text"
+          ],
+          [
+            "4",
+            "text"
+          ],
+          [
+            "4",
+            "text"
+          ],
+          [
+            "7",
+            "text"
+          ],
+          [
+            "6",
+            "text"
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  },
+  "dev-767": {
+    "database": "world_1",
+    "checks": [
+      {
+        "query": "SELECT DISTINCT Language,IsOfficial FROM countrylanguage WHERE lower(Language)='english' LIMIT 20",
+        "columns": [
+          "Language",
+          "IsOfficial"
+        ],
+        "rows": [
+          [
+            "English",
+            "F"
+          ],
+          [
+            "English",
+            "T"
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  },
+  "dev-957": {
+    "database": "dog_kennels",
+    "checks": [
+      {
+        "query": "SELECT DISTINCT state FROM Owners WHERE lower(state) IN ('virginia','va') LIMIT 20",
+        "columns": [
+          "state"
+        ],
+        "rows": [
+          [
+            "Virginia"
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  },
+  "dev-361": {
+    "database": "cre_Doc_Template_Mgt",
+    "checks": [
+      {
+        "query": "SELECT paragraph_text,quote(paragraph_text),paragraph_text LIKE 'korea',paragraph_text='Korea ' FROM Paragraphs WHERE lower(paragraph_text) LIKE '%korea%' LIMIT 20",
+        "columns": [
+          "Paragraph_Text",
+          "quote(paragraph_text)",
+          "paragraph_text LIKE 'korea'",
+          "paragraph_text='Korea '"
+        ],
+        "rows": [
+          [
+            "Korea",
+            "'Korea'",
+            1,
+            0
+          ],
+          [
+            "Korea",
+            "'Korea'",
+            1,
+            0
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  },
+  "dev-387": {
+    "database": "course_teach",
+    "checks": [
+      {
+        "query": "SELECT Name,Hometown,quote(Hometown),Hometown!='little lever urban district',Hometown!='Little Lever Urban District' FROM teacher LIMIT 30",
+        "columns": [
+          "Name",
+          "Hometown",
+          "quote(Hometown)",
+          "Hometown!='little lever urban district'",
+          "Hometown!='Little Lever Urban District'"
+        ],
+        "rows": [
+          [
+            "Joseph Huts",
+            "Blackrod Urban District",
+            "'Blackrod Urban District'",
+            1,
+            1
+          ],
+          [
+            "Gustaaf Deloor",
+            "Bolton County Borough",
+            "'Bolton County Borough'",
+            1,
+            1
+          ],
+          [
+            "Vicente Carretero",
+            "Farnworth Municipal Borough",
+            "'Farnworth Municipal Borough'",
+            1,
+            1
+          ],
+          [
+            "John Deloor",
+            "Horwich Urban District",
+            "'Horwich Urban District'",
+            1,
+            1
+          ],
+          [
+            "Kearsley Brown",
+            "Kearsley Urban District",
+            "'Kearsley Urban District'",
+            1,
+            1
+          ],
+          [
+            "Anne Walker",
+            "Little Lever Urban District",
+            "'Little Lever Urban District'",
+            1,
+            0
+          ],
+          [
+            "Lucy Wong",
+            "Turton Urban District",
+            "'Turton Urban District'",
+            1,
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  },
+  "dev-578": {
+    "database": "student_transcripts_tracking",
+    "checks": [
+      {
+        "query": "SELECT COUNT(DISTINCT current_address_id),COUNT(DISTINCT permanent_address_id) FROM Students",
+        "columns": [
+          "COUNT(DISTINCT current_address_id)",
+          "COUNT(DISTINCT permanent_address_id)"
+        ],
+        "rows": [
+          [
+            9,
+            8
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "query": "SELECT current_address_id,permanent_address_id FROM Students LIMIT 20",
+        "columns": [
+          "current_address_id",
+          "permanent_address_id"
+        ],
+        "rows": [
+          [
+            10,
+            15
+          ],
+          [
+            12,
+            5
+          ],
+          [
+            9,
+            5
+          ],
+          [
+            7,
+            11
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            15,
+            3
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            15,
+            14
+          ],
+          [
+            14,
+            4
+          ],
+          [
+            14,
+            9
+          ],
+          [
+            9,
+            8
+          ],
+          [
+            12,
+            11
+          ],
+          [
+            2,
+            9
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  },
+  "dev-362": {
+    "database": "cre_Doc_Template_Mgt",
+    "checks": [
+      {
+        "query": "SELECT paragraph_text,other_details,quote(paragraph_text),paragraph_text LIKE 'korea',paragraph_text LIKE '%Korea%' FROM Paragraphs WHERE lower(paragraph_text) LIKE '%korea%' LIMIT 20",
+        "columns": [
+          "Paragraph_Text",
+          "Other_Details",
+          "quote(paragraph_text)",
+          "paragraph_text LIKE 'korea'",
+          "paragraph_text LIKE '%Korea%'"
+        ],
+        "rows": [
+          [
+            "Korea",
+            null,
+            "'Korea'",
+            1,
+            1
+          ],
+          [
+            "Korea",
+            null,
+            "'Korea'",
+            1,
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  },
+  "dev-756": {
+    "database": "world_1",
+    "checks": [
+      {
+        "query": "SELECT cl.Language,COUNT(*) FROM country AS c JOIN countrylanguage AS cl ON c.Code=cl.CountryCode WHERE c.Continent='Asia' GROUP BY cl.Language ORDER BY COUNT(*) DESC LIMIT 10",
+        "columns": [
+          "Language",
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "Arabic",
+            15
+          ],
+          [
+            "Chinese",
+            10
+          ],
+          [
+            "Russian",
+            8
+          ],
+          [
+            "English",
+            8
+          ],
+          [
+            "Uzbek",
+            6
+          ],
+          [
+            "Malay",
+            5
+          ],
+          [
+            "Kazakh",
+            5
+          ],
+          [
+            "Azerbaijani",
+            5
+          ],
+          [
+            "Armenian",
+            5
+          ],
+          [
+            "Tamil",
+            4
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "query": "SELECT cl.Language,cl.Percentage,c.Name FROM country AS c JOIN countrylanguage AS cl ON c.Code=cl.CountryCode WHERE c.Continent='Asia' ORDER BY cl.Percentage DESC LIMIT 10",
+        "columns": [
+          "Language",
+          "Percentage",
+          "Name"
+        ],
+        "rows": [
+          [
+            "Dhivehi",
+            100.0,
+            "Maldives"
+          ],
+          [
+            "Korean",
+            99.9,
+            "South Korea"
+          ],
+          [
+            "Korean",
+            99.9,
+            "North Korea"
+          ],
+          [
+            "Arabic",
+            99.6,
+            "Yemen"
+          ],
+          [
+            "Japanese",
+            99.1,
+            "Japan"
+          ],
+          [
+            "Arabic",
+            97.9,
+            "Jordan"
+          ],
+          [
+            "Bengali",
+            97.7,
+            "Bangladesh"
+          ],
+          [
+            "Arabic",
+            95.9,
+            "Palestine"
+          ],
+          [
+            "Arabic",
+            95.0,
+            "Saudi Arabia"
+          ],
+          [
+            "Armenian",
+            93.4,
+            "Armenia"
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  },
+  "dev-287": {
+    "database": "employee_hire_evaluation",
+    "checks": [
+      {
+        "query": "SELECT Name,COUNT(*) FROM shop GROUP BY Name HAVING COUNT(*)>1",
+        "columns": [
+          "Name",
+          "COUNT(*)"
+        ],
+        "rows": [],
+        "truncated": false
+      },
+      {
+        "query": "SELECT COUNT(*),s.Name FROM hiring h JOIN shop s ON h.Shop_ID=s.Shop_ID GROUP BY s.Name",
+        "columns": [
+          "COUNT(*)",
+          "Name"
+        ],
+        "rows": [
+          [
+            2,
+            "FC Haka"
+          ],
+          [
+            1,
+            "FC Inter"
+          ],
+          [
+            1,
+            "FC KooTeePee"
+          ],
+          [
+            1,
+            "FC Lahti"
+          ],
+          [
+            1,
+            "FF Jaro"
+          ],
+          [
+            1,
+            "HJK"
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "query": "SELECT s.Name,COUNT(*) FROM hiring h JOIN shop s ON h.Shop_ID=s.Shop_ID GROUP BY h.Shop_ID",
+        "columns": [
+          "Name",
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "FC Haka",
+            2
+          ],
+          [
+            "HJK",
+            1
+          ],
+          [
+            "FC Inter",
+            1
+          ],
+          [
+            "FF Jaro",
+            1
+          ],
+          [
+            "FC KooTeePee",
+            1
+          ],
+          [
+            "FC Lahti",
+            1
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  }
+}

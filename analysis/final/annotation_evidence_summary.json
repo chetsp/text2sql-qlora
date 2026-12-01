@@ -1,0 +1,87 @@
+{
+  "evidence_cases": 11,
+  "diagnostic_queries": 17,
+  "query_errors": 0,
+  "adequate_diagnostics": 10,
+  "partial_diagnostics": [
+    "dev-448"
+  ],
+  "outcome_counts": {
+    "model_defect_supported": 5,
+    "insufficient_key_matched_evidence": 1,
+    "interpretation_still_ambiguous": 3,
+    "reference_or_representation_issue_supported": 2
+  },
+  "assessment": {
+    "dev-214": {
+      "evidence_status": "adequate",
+      "result": "model_defect_supported",
+      "notes": "The database has Airline=JetBlue Airways and Abbreviation=JetBlue. The abbreviation is valid; the error is counting airline rows rather than flights. Do not label JetBlue itself as an invalid stored literal.",
+      "next_action": "No further stored-value check needed for this diagnosis."
+    },
+    "dev-448": {
+      "evidence_status": "partial",
+      "result": "insufficient_key_matched_evidence",
+      "notes": "winner_name samples contain combined names and players samples contain split first/last names. These are unrelated limited samples; they do not establish that joining by winner_id and concatenating names preserves the same winners for both years. Output shape differs, but semantic name-set equivalence remains unverified.",
+      "next_action": "If resolving equivalence is necessary, compare the actual two-year intersection by player ID with winner_name, checking combined/split name normalization. Otherwise retain as unresolved representation ambiguity."
+    },
+    "dev-114": {
+      "evidence_status": "adequate",
+      "result": "model_defect_supported",
+      "notes": "France is CountryId=3 with CountryName=france; sampled car_makers.Country values are text identifiers such as 3. Comparing Country to France confuses foreign-key values with names. Join through COUNTRIES or use the correctly grounded identifier.",
+      "next_action": "No further stored-value check needed for the key-versus-name diagnosis."
+    },
+    "dev-767": {
+      "evidence_status": "adequate",
+      "result": "model_defect_supported",
+      "notes": "Matching countrylanguage rows store English with capital E and include official/nonofficial statuses. The prediction uses lowercase english under the recorded default comparison. In addition to the definite COUNT countries versus SUM population error, this literal can fail to exclude English-speaking countries.",
+      "next_action": "Stored spelling is established. Full prediction/reference results were not rerun in this diagnostic."
+    },
+    "dev-957": {
+      "evidence_status": "adequate",
+      "result": "model_defect_supported",
+      "notes": "The query for Virginia/VA returns only Virginia. The model substituted VA, which does not match the supplied stored representation. This supports the literal-normalization error relative to both wording and reference.",
+      "next_action": "No further stored-value check needed for the Virginia versus VA issue."
+    },
+    "dev-361": {
+      "evidence_status": "adequate",
+      "result": "interpretation_still_ambiguous",
+      "notes": "The matching stored Paragraph_Text values are Korea without a trailing space. For both returned rows, LIKE korea is true and equality to Korea plus a trailing space is false. The measured mismatch is explained by whitespace/case conventions, but the quoted question includes that space, so intended normalization remains a wording issue.",
+      "next_action": "Clarify whether the question literal should be normalized; further data is not needed to explain the observed predicate difference."
+    },
+    "dev-387": {
+      "evidence_status": "adequate",
+      "result": "reference_or_representation_issue_supported",
+      "notes": "Anne Walker has stored Hometown=Little Lever Urban District. The reference lowercase inequality evaluates true for her, while the model title-case inequality evaluates false. The model correctly excludes the named hometown; the reference keeps her. Treat this recorded failure as an observed reference-case artifact, not evidence of a model intent error.",
+      "next_action": "Retain original scores. Document this reference issue rather than retrospectively tuning or changing the benchmark score."
+    },
+    "dev-578": {
+      "evidence_status": "adequate",
+      "result": "interpretation_still_ambiguous",
+      "notes": "There are 9 distinct current-address IDs and 8 distinct permanent-address IDs, and the sample shows different current/permanent values. The scope matters. The question asks to list addresses, while the reference counts current addresses. Database evidence cannot determine which answer type/scope the question intended.",
+      "next_action": "Clarify list versus count and current versus permanent addresses with the author/instructor; keep the annotation unresolved."
+    },
+    "dev-362": {
+      "evidence_status": "adequate",
+      "result": "model_defect_supported",
+      "notes": "Both matching paragraph rows contain Korea and NULL Other_Details. Both LIKE korea and LIKE %Korea% evaluate true on these rows, so the pattern difference does not explain this mismatch here. The prediction returns paragraph text instead of the reference details attribute; that projection difference remains supported. The diagnostic does not test the effect of the extra Documents join.",
+      "next_action": "No further value check needed for text versus NULL details. The reference includes/substring wording caveat remains documented."
+    },
+    "dev-756": {
+      "evidence_status": "adequate",
+      "result": "interpretation_still_ambiguous",
+      "notes": "Counting Asian country-language rows ranks Arabic first (15 rows). Ranking a single country percentage selects Dhivehi (100% in Maldives). These implement different popularity measures; the question does not define one. Neither diagnostic establishes population-weighted total speakers.",
+      "next_action": "Clarify popularity as geographic spread, within-country percentage, or total speakers; further data alone cannot choose the intended definition."
+    },
+    "dev-287": {
+      "evidence_status": "adequate",
+      "result": "reference_or_representation_issue_supported",
+      "notes": "No duplicate shop names were returned. After reversing the prediction column order and ignoring row order, the two supplied count/name result multisets are identical. Thus the alternative grouping does not change answers in this database; the recorded failure is a strict output-column-order artifact. The question does not mandate column order.",
+      "next_action": "No further database check needed for current-data equivalence up to column permutation. Do not claim the two formulations are equivalent on all possible database contents."
+    }
+  },
+  "evidence_sha256": "f60f705c6fd09329a0be4d8627909c2945293777bf9f8418f10bf3725b0c5898",
+  "method": "AI-assisted interpretation of user-supplied Hopper read-only diagnostics. No full evaluation re-execution or human validation.",
+  "scoring_unchanged": true,
+  "primary_labels_unchanged": true
+}
