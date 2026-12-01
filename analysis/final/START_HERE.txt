@@ -11,8 +11,14 @@ Completed from supplied experiment archive
 - Seven PNG/PDF figures plus CSV tables, resource metadata, and input hashes.
 - Seven-page report draft in report/final-report-draft.pdf and editable .docx.
 
-NEXT: manual error review
-Open semantic_review_sample_40.csv in Excel or another spreadsheet editor. This is a seed-42 simple random sample from the 228 executable semantic mismatches of the selected model, not a sample of every failure category. Label primary_category, secondary_categories, notes, reviewer, review_status. Suggested labels and sampling IDs are in review_sampling.json. Keep the sampling population/denominator explicit. Do not report aggregate semantic-category percentages until labels have been checked. Short SQL examples can have ambiguous questions or reference artifacts; mark ambiguous_or_reference_issue rather than forcing a model-error label.
+NEXT: validate completed AI-assisted annotations
+All 40 cases now have annotations in semantic_review_40_annotated.xlsx (preferred), .csv and .json. The original blank sample remains unchanged for provenance. Primary counts: table/column grounding 11; aggregation/grouping 7; ambiguous/reference issue 8; join 3; filter/value 3; projection 3; set/nested logic 3; ordering/limit 2. Thirteen cases have a secondary/primary reference-wording flag; eleven request stored-value checks. Frequencies describe this fixed sample of 228 executable semantic mismatches, not all failures.
+
+These labels were produced by AI-assisted SQL/schema/question inspection. They have not been confirmed by a student, another independent annotator, or SQL re-execution. Confidence indicates confidence in the text diagnosis, not certainty that the reference is correct. Review the spreadsheet, especially yellow reference flags, and fill validation_reviewer / validation_notes; update review_status to student_confirmed, student_revised, or unresolved as appropriate. Keep AI authorship in reviewer.
+
+For the eleven stored-value cases, optionally run on Hopper from the research checkout after git pull:
+python scripts/check_annotation_values.py --db-root data/spider_data/database --output annotation-value-checks.json
+The script opens databases read-only, collects small bounded result samples, and records errors without altering scores or labels. It does not automatically confirm diagnoses. Inspect and share the resulting JSON for further interpretation. Original held-out scores are unchanged.
 
 DEMO
 Use demo-comparison-showcase.json (12 curated real records) or demo-comparison-all.json (all 1,031 commonly scored questions). In the existing Query Lab website select Recorded comparison, then Import comparison JSON. Files remain in browser memory. Correctness labels are recorded results; the website does not execute SQL. annotated_case_studies.json includes qualitative explanations for the curated examples, not independently re-executed diagnoses. See DATA_NOTICE.txt before broader sharing. Live inference is not connected.
@@ -20,6 +26,7 @@ Use demo-comparison-showcase.json (12 curated real records) or demo-comparison-a
 REPRODUCE
 Install the repository and its plotting dependencies, and run from the repository root:
 python scripts/analyze_results_archive.py --input /path/to/extracted-project-results --output analysis/final
+python scripts/annotate_error_sample.py
 python scripts/build_final_report.py
 Report generation also requires reportlab, python-docx, and pillow. The supplied tar archive should be safely extracted first. No GPU is required for this analysis. Analysis scripts do not load model weights or run SQL.
 

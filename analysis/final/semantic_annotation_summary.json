@@ -1,0 +1,51 @@
+{
+  "status": "AI-assisted annotation completed for all 40 cases; independent/student validation pending",
+  "sample_n": 40,
+  "population_n": 228,
+  "population": "Selected-model executable semantic mismatches on the common held-out execution subset",
+  "sampling_seed": 42,
+  "primary_category_counts": {
+    "aggregation_or_grouping": 7,
+    "ambiguous_or_reference_issue": 8,
+    "filter_or_value": 3,
+    "join": 3,
+    "ordering_or_limit": 2,
+    "projection": 3,
+    "set_logic_or_nested_query": 3,
+    "table_or_column_grounding": 11
+  },
+  "primary_category_percent_of_sample": {
+    "aggregation_or_grouping": 17.5,
+    "ambiguous_or_reference_issue": 20.0,
+    "filter_or_value": 7.5,
+    "join": 7.5,
+    "ordering_or_limit": 5.0,
+    "projection": 7.5,
+    "set_logic_or_nested_query": 7.5,
+    "table_or_column_grounding": 27.5
+  },
+  "reference_issue_flagged_n": 13,
+  "reference_issue_ids": [
+    "dev-448",
+    "dev-417",
+    "dev-851",
+    "dev-175",
+    "dev-579",
+    "dev-361",
+    "dev-387",
+    "dev-817",
+    "dev-789",
+    "dev-578",
+    "dev-362",
+    "dev-756",
+    "dev-287"
+  ],
+  "database_checks_requested_n": 11,
+  "confidence_counts": {
+    "high": 33,
+    "medium": 7
+  },
+  "method": "Qualitative comparison of question, supplied schema, reference SQL, and recorded prediction. No SQL re-execution, database-value inspection, or independent human annotator.",
+  "taxonomy_revision": "Added table_or_column_grounding to the proposed taxonomy to distinguish wrong existing tables/columns from invalid-identifier execution failures. No cases were added or removed.",
+  "counting_rule": "One primary label per case; secondary labels can overlap. Ambiguity/reference issues are not counted as definite intent errors. Frequencies describe only this 40-case sample, not all 321 failures or all test questions."
+}
