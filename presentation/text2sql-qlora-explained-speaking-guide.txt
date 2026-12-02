@@ -97,8 +97,17 @@ This is a real recorded correction. The baseline selected every person, but the 
 QUESTIONS AND ANSWERS
 Q: Why did it improve? A: Task-specific supervision and greater adaptation flexibility are plausible; schema errors decreased, but the mechanism is not proven. Q: Did every query improve? A: No; there were regressions.
 
-SLIDE 12: 11. Demo and takeaways
-TIMING: 9:15–10:00 (includes brief demo)
+SLIDE 12: 11. Next analysis: where does fine-tuning help most?
+TIMING: 9:15–9:50 (optional extension)
+
+SPEAKING SCRIPT
+A useful next analysis is to ask where fine-tuning helps most. I would group questions using the reference SQL, rather than the generated SQL, so both models face the same groups. Examples include simple single-table queries, queries with two or more joins, and nested queries. I would report group sizes, each model’s execution accuracy, and paired corrections and regressions on the same scorable questions. This could reveal whether gains are concentrated in basic schema use or extend to harder composition. These grouped results have not yet been calculated, so I do not claim which group improves most.
+
+QUESTIONS AND ANSWERS
+Q: Is this completed? A: No, it is a proposed extension. Q: How classify fairly? A: Use a SQL parser on reference queries, define overlapping tags explicitly, and compare matching IDs with the same exclusion policy. Q: Are multiple joins and nested queries always harder? A: These are structural indicators, not a complete difficulty measure.
+
+SLIDE 13: 12. Demo and takeaways
+TIMING: 9:50–10:30 (includes brief demo)
 
 SPEAKING SCRIPT
 The public website lets us inspect recorded outputs generated on Hopper. It is not a live model service. Select an example, inspect the schema, compare both model queries with the reference, then show a failure as well as a correction. The headline result is 68.87 percent execution accuracy versus 55.29 percent before adaptation. The project demonstrates practical parameter-efficient adaptation with a reproducible pipeline. Thank you; the remaining slides provide supporting detail for questions.
@@ -106,7 +115,7 @@ The public website lets us inspect recorded outputs generated on Hopper. It is n
 QUESTIONS AND ANSWERS
 Q: Can the professor type any question and get new model SQL? A: Not on the current static site. The editable walkthrough builds prompts and uses illustrative answers. Q: Can outputs be imported? A: Yes, recorded comparison JSON can be displayed.
 
-SLIDE 13: Backup · What exactly are A and B?
+SLIDE 14: Backup · What exactly are A and B?
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -115,7 +124,7 @@ A projects the input into the low-rank dimension; B projects it back to the laye
 QUESTIONS AND ANSWERS
 Q: Is A compression like an autoencoder? A: It is a low-rank linear projection, but this is not trained as an independent reconstruction autoencoder.
 
-SLIDE 14: Backup · Where are the seven projections?
+SLIDE 15: Backup · Where are the seven projections?
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -124,7 +133,7 @@ The seven names refer to layer types, not seven scalar parameters. Each matching
 QUESTIONS AND ANSWERS
 Q: Does q_proj explicitly identify a table? A: No; these roles are learned representations, not hand-coded SQL rules.
 
-SLIDE 15: Backup · Inside one Qwen decoder block
+SLIDE 16: Backup · Inside one Qwen decoder block
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -133,7 +142,7 @@ Attention combines relevant preceding-token information under a causal mask. The
 QUESTIONS AND ANSWERS
 Q: Why a causal mask? A: To prevent seeing future tokens while predicting the next token. Q: What is softmax? A: It converts attention or output scores into normalized weights/probabilities.
 
-SLIDE 16: Backup · Loss and masking: a worked example
+SLIDE 17: Backup · Loss and masking: a worked example
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -142,7 +151,7 @@ Cross-entropy penalizes low probability for the correct next token. The minus-lo
 QUESTIONS AND ANSWERS
 Q: Does training execute SQL? A: No, execution is a separate evaluator. Q: Are padding labels fixed at 2,048? A: No; 2,048 is the maximum sequence length, and dynamic padding is used.
 
-SLIDE 17: Backup · How adapters and optimizer are coded
+SLIDE 18: Backup · How adapters and optimizer are coded
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -151,7 +160,7 @@ get_peft_model wraps matching linear layers with LoRA. prepare_model_for_kbit_tr
 QUESTIONS AND ANSWERS
 Q: What does 8-bit mean? A: Eligible optimizer states are stored compactly; it does not mean all adapter weights are 8-bit. Q: Why paged? A: Managed memory helps with memory pressure. Q: Did you implement the optimizer? A: No, I used the library implementation.
 
-SLIDE 18: Backup · All validation results in one table
+SLIDE 19: Backup · All validation results in one table
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -160,7 +169,7 @@ This table distinguishes validation from final test results. The best validation
 QUESTIONS AND ANSWERS
 Q: Did you test every combination? A: No. Ablations center on Q/V rank16; all possible rank-by-placement-by-prompt combinations were not explored.
 
-SLIDE 19: Backup · Checkpoint selection and overfitting
+SLIDE 20: Backup · Checkpoint selection and overfitting
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -169,7 +178,7 @@ Validation loss increases after epoch1 while training loss decreases. This suppo
 QUESTIONS AND ANSWERS
 Q: Why not just train longer? A: More fitting can hurt generalization. Q: Can we verify the exact selected weights from the archive? A: The archive lacks adapter weights and checkpoint state; retain those originals separately.
 
-SLIDE 20: Backup · Final paired outcomes and uncertainty
+SLIDE 21: Backup · Final paired outcomes and uncertainty
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -178,7 +187,7 @@ Net140 is not the total number of corrected examples. There were201 corrections 
 QUESTIONS AND ANSWERS
 Q: Does every domain improve? A: No; battle_death and flight_2 regress. Q: Is a small rank difference statistically established? A: No.
 
-SLIDE 21: Backup · A regression and a reference limitation
+SLIDE 22: Backup · A regression and a reference limitation
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -187,7 +196,7 @@ DISTINCT is not harmless: duplicate counts matter in the implemented multiset ev
 QUESTIONS AND ANSWERS
 Q: Are all 228 semantic mismatches model mistakes? A: No, the category means executable result disagreement; some cases involve ambiguity or reference/representation issues.
 
-SLIDE 22: Backup · Error analysis and future improvements
+SLIDE 23: Backup · Error analysis and future improvements
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -196,7 +205,7 @@ Automated categories identify execution outcomes, while manual-style inspection 
 QUESTIONS AND ANSWERS
 Q: Can we use the same final test to keep tuning? A: That risks test contamination; use validation for tuning and a fresh final holdout for new claims.
 
-SLIDE 23: Backup · Reproducibility and contribution
+SLIDE 24: Backup · Reproducibility and contribution
 TIMING: Backup
 
 SPEAKING SCRIPT
@@ -205,7 +214,7 @@ The implementation uses established model and adapter libraries, with a custom s
 QUESTIONS AND ANSWERS
 Q: How does it differ from the QLoRA paper? A: It applies the method to a small coder model on Spider with task-specific ablations, bounded execution evaluation and SQL error analysis. Q: Does the model run in the website? A: No, it shows recorded results.
 
-SLIDE 24: Backup · References and useful links
+SLIDE 25: Backup · References and useful links
 TIMING: Backup
 
 SPEAKING SCRIPT

@@ -1,4 +1,4 @@
-"""Editable 12-slide talk + 12 backup slides with examples, notes and Q&A."""
+"""Editable 13-slide talk + 12 backup slides with examples, notes and Q&A."""
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 prefix=(ROOT/'scripts/build_academic_outline_presentation.py').read_text().split('# 1. Title')[0].replace("f'{len(R.slides)}/14'","f'{len(R.slides)}'")
@@ -110,15 +110,23 @@ text(s,.8,4.77,11.6,1.0,'Overall: 201 corrections, but 61 regressions.\nOne seed
 callout(s,'Conclusion: task-specific adapters helped, but valid SQL is not always correct SQL.',5.95)
 foot(s,'Recorded output shown with equivalent alias formatting for readability. Schema errors: 224 → 92 on the shared test subset.')
 notes(s,'This is a real recorded correction. The baseline selected every person, but the question asks specifically for poker players. The fine-tuned query joins people with poker_player using the foreign key, and its saved execution result matches the reference. This illustrates the kind of schema-related improvement observed, although one example cannot establish category-wide gains. Across the shared test set there were 201 corrections and 61 regressions. Remaining limitations include one seed, custom metrics, confounded experiment choices and provisional AI-assisted error labels. My conclusion is meaningful improvement under this protocol, not complete SQL reliability.','Q: Why did it improve? A: Task-specific supervision and greater adaptation flexibility are plausible; schema errors decreased, but the mechanism is not proven. Q: Did every query improve? A: No; there were regressions.', '8:25–9:15')
+# Main-slide extension: complexity analysis is explicitly future work, not an unmeasured result.
+s=slide('11. Next analysis: where does fine-tuning help most?')
+text(s,.75,1.42,11.8,.6,'Compare pretrained and adapted performance by reference-SQL structure.',23,NAVY,True)
+for x,title,body in [(.75,'Simple query','One table; direct filter\n\nSELECT name FROM students\nWHERE department = \'CS\';'),(4.8,'Multiple joins','Combine three related tables\n\nstudents JOIN enrollments\n  ON matching student IDs\nJOIN courses ON course IDs'),(8.85,'Nested operation','A query inside another query\n\nSELECT name FROM students\nWHERE score >\n (SELECT AVG(score)\n  FROM students);')]:
+    block(s,x,2.32,3.7,2.95,title,body,ts=23,bs=18)
+callout(s,'For each group: question count, base accuracy, adapted accuracy and gain.',5.65)
+foot(s,'Planned analysis—not yet calculated. Illustrative SQL/schema. Groups may overlap; these are not official Spider difficulty labels.')
+notes(s,'A useful next analysis is to ask where fine-tuning helps most. I would group questions using the reference SQL, rather than the generated SQL, so both models face the same groups. Examples include simple single-table queries, queries with two or more joins, and nested queries. I would report group sizes, each model’s execution accuracy, and paired corrections and regressions on the same scorable questions. This could reveal whether gains are concentrated in basic schema use or extend to harder composition. These grouped results have not yet been calculated, so I do not claim which group improves most.','Q: Is this completed? A: No, it is a proposed extension. Q: How classify fairly? A: Use a SQL parser on reference queries, define overlapping tags explicitly, and compare matching IDs with the same exclusion policy. Q: Are multiple joins and nested queries always harder? A: These are structural indicators, not a complete difficulty measure.', '9:15–9:50 (optional extension)')
 #12
-s=slide('11. Demo and takeaways')
+s=slide('12. Demo and takeaways')
 text(s,.85,1.55,8.6,.8,'Open the recorded model demo',28,NAVY,True)
 text(s,.9,2.6,8.8,2.3,'1  Select a question and inspect its schema.\n2  Compare baseline, adapted and reference SQL.\n3  Show one correction and one failure.\n4  Point to the held-out results.',23)
 if (OUT/'assets/text2sql-demo-qr.png').exists():s.shapes.add_picture(str(OUT/'assets/text2sql-demo-qr.png'),Inches(10),Inches(2.0),width=Inches(2.2))
 text(s,.9,5.13,11.6,.48,'https://chetsp.github.io/text2sql-qlora/',24,BLUE,True)
 callout(s,'QLoRA improved the small model without updating its original weights.',5.95)
-foot(s,'Saved outputs, not live inference. Stop the main talk here; slides 13–24 are optional technical backups.')
-notes(s,'The public website lets us inspect recorded outputs generated on Hopper. It is not a live model service. Select an example, inspect the schema, compare both model queries with the reference, then show a failure as well as a correction. The headline result is 68.87 percent execution accuracy versus 55.29 percent before adaptation. The project demonstrates practical parameter-efficient adaptation with a reproducible pipeline. Thank you; the remaining slides provide supporting detail for questions.','Q: Can the professor type any question and get new model SQL? A: Not on the current static site. The editable walkthrough builds prompts and uses illustrative answers. Q: Can outputs be imported? A: Yes, recorded comparison JSON can be displayed.', '9:15–10:00 (includes brief demo)')
+foot(s,'Saved outputs, not live inference. Stop the main talk here; slides 14–25 are optional technical backups.')
+notes(s,'The public website lets us inspect recorded outputs generated on Hopper. It is not a live model service. Select an example, inspect the schema, compare both model queries with the reference, then show a failure as well as a correction. The headline result is 68.87 percent execution accuracy versus 55.29 percent before adaptation. The project demonstrates practical parameter-efficient adaptation with a reproducible pipeline. Thank you; the remaining slides provide supporting detail for questions.','Q: Can the professor type any question and get new model SQL? A: Not on the current static site. The editable walkthrough builds prompts and uses illustrative answers. Q: Can outputs be imported? A: Yes, recorded comparison JSON can be displayed.', '9:50–10:30 (includes brief demo)')
 #13
 s=slide('Backup · What exactly are A and B?');tag(s)
 block(s,.75,1.95,4.3,1.35,'Original path','Input → frozen W → output',ts=23,bs=21)
@@ -198,18 +206,18 @@ y=1.8
 for title,url in refs:
  text(s,.85,y,4.5,.65,title,18,NAVY,True);text(s,5.6,y,6.8,.85,url,15,GRAY);y+=1.15 if title=='Model / libraries' else .72
 notes(s,'Cite the original method papers, benchmark and software. Qwen declares Apache-2.0; retain dataset attribution and applicable license notices for redistributed excerpts. No 7B experiment or commercial-product benchmark was performed.','Q: Which alternative models could be tested? A: Qwen7B, other coder or SQL-specialized checkpoints, subject to hardware, licensing and fair evaluation.')
-assert len(R.slides)==24
+assert len(R.slides)==25
 # Mark technical backups hidden in normal slide-show navigation; still editable and included in PDF.
-for sl in list(R.slides)[12:]:sl._element.set('show','0')
+for sl in list(R.slides)[13:]:sl._element.set('show','0')
 R.core_properties.title='Text-to-SQL with QLoRA — explained presentation';R.core_properties.author='Chetana Patel'
 R.save(OUT/'text2sql-qlora-explained.pptx')
 d=Document();sec=d.sections[0];sec.top_margin=sec.bottom_margin=sec.left_margin=sec.right_margin=DInches(.8)
 d.styles['Normal'].font.name='Calibri';d.styles['Normal'].font.size=DPt(11)
 d.add_heading('Presentation speaking guide and questions',0)
-d.add_paragraph('Chetana Patel | 12 main slides (10 minutes including a brief demo) + 12 technical backup slides. Backup slides are hidden during the default PowerPoint slideshow. The PDF includes all slides.')
+d.add_paragraph('Chetana Patel | 13 main slides (about 10–11 minutes including a brief demo) + 12 technical backup slides. Backup slides are hidden during the default PowerPoint slideshow. The PDF includes all slides.')
 for i,title,n in GUIDE:
  d.add_heading(f'Slide {i}: {title}',1)
  for section in n.split('\n\n'):d.add_paragraph(section)
 d.save(OUT/'text2sql-qlora-explained-speaking-guide.docx')
 (OUT/'text2sql-qlora-explained-speaking-guide.txt').write_text('\n\n'.join(f'SLIDE {i}: {title}\n{n}' for i,title,n in GUIDE))
-print('Created editable 24-slide presentation, speaker notes and DOCX/TXT speaking guide.')
+print('Created editable 25-slide presentation, speaker notes and DOCX/TXT speaking guide.')
