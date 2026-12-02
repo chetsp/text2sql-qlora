@@ -19,3 +19,18 @@ Requires python-pptx. PDF preview is exported with LibreOffice.
 SIMPLIFIED VERSION
 text2sql-qlora-simple.pptx and text2sql-qlora-simple.pdf contain a shorter 10-slide version for about 7–10 minutes. It uses plain language, fewer numbers, one main result chart, a public demo link, and short speaker notes. simple-speaker-notes.txt is a rehearsal guide. The original 19-slide presentation is preserved for technical backup.
 Rebuild with: python scripts/build_simple_presentation.py
+
+USER-SUPPLIED OUTLINE VERSION
+text2sql-qlora-outline.pptx and .pdf follow the supplied CS747_AI_Text_Detection.pptx outline and dark visual style in nine slides:
+1. Title / solo author
+2. Project overview / three objectives
+3. Dataset and model
+4. Pretrained baseline pipeline
+5. QLoRA and adapter-rank pipeline
+6. Adapter-placement pipeline
+7. Training-data and prompt experiments
+8. Validation comparison and held-out results
+9. Public recorded demo with clickable URL and a new QR code
+
+The source presentation's topic, authors, screenshots, results and QR were not carried over. Original detailed and simplified decks remain available. Editable tables and speaker notes are included. The QR points to https://chetsp.github.io/text2sql-qlora/ . Recorded outputs are not live inference.
+Rebuild: python scripts/build_outline_presentation.py
