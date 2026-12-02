@@ -1,0 +1,215 @@
+SLIDE 1: Text-to-SQL with QLoRA
+TIMING: 0:00–0:20
+
+SPEAKING SCRIPT
+Hello, I am Chetana Patel. This project studies whether QLoRA can improve a small model at generating SQL while leaving its original weights frozen. I built the experiment and evaluation pipeline, ran the experiments on GMU Hopper, and analyzed improvements and failures. The final model increased held-out execution accuracy from 55.29 to 68.87 percent.
+
+QUESTIONS AND ANSWERS
+Q: Is QLoRA your invention? A: No. The contribution is the task-specific pipeline and empirical study using established methods.
+
+SLIDE 2: 1. What problem does the project solve?
+TIMING: 0:20–1:00
+
+SPEAKING SCRIPT
+Text-to-SQL converts a natural-language request into a database query. Here, the user asks how many students are in each department. The schema tells the model which columns exist. The model needs to select the department, count rows and group by department. The difficult part is not just generating valid syntax: it must choose the right population, joins, filters and aggregation. My goal was to improve the same small model through task-specific training and evaluate the improvement fairly.
+
+QUESTIONS AND ANSWERS
+Q: Does the model receive table contents? A: The reported pipeline supplies the schema, not database rows. Q: Is this SQL from the experiment? A: This student example is illustrative.
+
+SLIDE 3: 2. Data: learn, choose, then test
+TIMING: 1:00–1:45
+
+SPEAKING SCRIPT
+I used Spider, which provides questions, SQL references, schemas and SQLite databases. I prepared 6,166 training questions, 834 validation questions and 1,034 reserved local-test questions. The database sets are separate, so the final set has schemas outside my fine-tuning data. Validation was used to choose settings; the reserved test was evaluated afterward. Training excluded complete examples over 2,048 tokens, leaving 6,084 usable examples. The reserved set is Spider public development data, not an official hidden test.
+
+QUESTIONS AND ANSWERS
+Q: What does held out mean? A: Kept aside from training and model selection. Q: Could Qwen have seen Spider before? A: Public-data exposure during pretraining cannot be ruled out.
+
+SLIDE 4: 3. Why Qwen + QLoRA?
+TIMING: 1:45–2:30
+
+SPEAKING SCRIPT
+Qwen Coder was a suitable starting point because it already had coding capabilities, while the 1.5-billion-parameter size made repeated single-GPU experiments practical. QLoRA stores the frozen base in 4-bit NF4 and trains small LoRA adapters. A and B form a low-rank adjustment added to the original transformation. The final configuration trained 18.46 million adapter parameters, roughly 1.2 percent of the base model scale. This does not replace Qwen: the base and adapters work together.
+
+QUESTIONS AND ANSWERS
+Q: Are all computations 4-bit? A: No. The base is quantized for storage; computation and some tensors use higher precision. Q: Did you compare quantization types? A: No.
+
+SLIDE 5: 4. Architecture: training versus inference
+TIMING: 2:30–3:45
+
+SPEAKING SCRIPT
+This diagram shows the two paths. During training, the question and schema are formatted with the model chat template, and correct SQL is appended. The tokenizer converts text into tokens. Qwen processes the sequence with its original weights frozen and its adapters trainable. Cross-entropy measures SQL-token prediction errors. Backpropagation calculates gradients, and the optimizer updates A and B. Prompt labels are masked from loss, but the prompt remains available as attention context. During inference, I load the saved adapters with the same base. The question and schema are supplied without reference SQL. Greedy decoding chooses the highest-probability next token repeatedly, stopping at the end token or 256 new tokens. The separate evaluator then checks the output.
+
+QUESTIONS AND ANSWERS
+Q: Does inference learn? A: No, weights remain fixed. Q: Is a token a whole word? A: It may be a word, part of a word or punctuation. Q: Is reference SQL leaked at test generation? A: No; it is used afterward by the evaluator.
+
+SLIDE 6: 5. How did training work?
+TIMING: 3:45–4:40
+
+SPEAKING SCRIPT
+The training objective is next-token cross-entropy on the correct SQL completion. It makes correct SQL tokens more likely; it does not directly reward successful database execution. I used rank 16, alpha 32 and dropout 0.05. The initial learning rate was 0.0002 with paged 8-bit AdamW. One example was processed at a time, with gradients accumulated over 16 microbatches. Three epochs were run, and the checkpoint with the lowest validation loss was selected. The all-seven model took approximately two hours and nine minutes on an A100 40 GB MIG allocation. That is measured training time, not the overall project calendar.
+
+QUESTIONS AND ANSWERS
+Q: What is an epoch? A: One pass through the usable training examples. Q: How many padding labels were masked? A: It varies; with batch size one and dynamic padding, normally no padding was needed, but all prompt labels were masked.
+
+SLIDE 7: 6. Automated evaluation: text and returned results
+TIMING: 4:40–5:45
+
+SPEAKING SCRIPT
+Accuracy is calculated automatically, not assigned by a human. The evaluator compares normalized SQL text and separately runs predicted and reference SQL on the same SQLite database. This example shows why both are useful: equality to CS and membership in the one-item set CS express the same condition, but the SQL tokens differ. Exact match fails while execution comparison passes. Validation execution accuracy for the all-seven model was 534 correct results divided by 834, or 64.03 percent. A successful execution can still return incorrect results, and matching one database is not a universal proof of query equivalence.
+
+QUESTIONS AND ANSWERS
+Q: What happens if predicted SQL fails? A: It is execution-incorrect. Q: If reference SQL fails? A: The question is unscorable for execution. Q: Does a human score accuracy? A: No; humans can review reasons for failures separately.
+
+SLIDE 8: 7. Final held-out performance
+TIMING: 5:45–6:40
+
+SPEAKING SCRIPT
+The selected adapter improved execution accuracy from 55.29 to 68.87 percent, a 13.58 percentage-point gain. Correct answers increased from 570 to 710. Both scores use the same 1,031 questions: three references exceeded the evaluator limits and were excluded from both models. Exact match can still be calculated for all 1,034 questions and increased from 26.21 to 43.71 percent. These are local-test scores on reserved public development data. The configuration was selected on validation first, so these test results were not used to choose the winning placement.
+
+QUESTIONS AND ANSWERS
+Q: Why not 1,034 for execution? A: Two reference queries exceeded 10,000 rows and one timed out at the two-second policy. Q: Is 13.58 a relative percent? A: No, percentage points.
+
+SLIDE 9: 8. Rank and placement: size versus location
+TIMING: 6:40–7:35
+
+SPEAKING SCRIPT
+Rank means the size of the A and B matrices; placement means which transformations receive adapters. For Q/V adapters, ranks 8, 16 and 32 scored 61.39, 61.63 and 60.67 percent. Rank 8 was only two correct questions behind rank 16, so I do not claim that rank 16 is reliably superior. Qwen already has coding knowledge, and extra capacity need not improve generalization. At rank 16, placing adapters on all seven projections achieved 64.03 percent, versus 61.63 for Q/V. That validation result selected the final placement, but it also used substantially more trainable parameters.
+
+QUESTIONS AND ANSWERS
+Q: Which rank-specific queries improved? A: Aggregate counts alone cannot tell us; paired per-question rank analysis is needed. Q: Did you test attention-only Q/K/V/O? A: No. Only Q/V and all-seven placements were tested.
+
+SLIDE 10: 9. Data size and prompt experiments
+TIMING: 7:35–8:25
+
+SPEAKING SCRIPT
+With 25, 50 and 100 percent of the training data, validation execution accuracy increased from 56.95 to 58.39 to 61.63 percent. This is a useful trend, but all runs used fixed epochs, so larger data also meant more optimizer updates. I cannot separate data diversity from update budget. The prompt comparison included a matching pretrained baseline for each template. Both adapters improved, but the plain template reached 61.63 percent while structured reached 59.83. This supports the plain template for my setup, not a general claim about all structured prompting.
+
+QUESTIONS AND ANSWERS
+Q: Why not retrain another 100% model? A: The reference already provides the matching 100% run. Q: What changed in structured prompts? A: Instruction wording plus explicit schema/question tags.
+
+SLIDE 11: 10. A real correction—and remaining limitations
+TIMING: 8:25–9:15
+
+SPEAKING SCRIPT
+This is a real recorded correction. The baseline selected every person, but the question asks specifically for poker players. The fine-tuned query joins people with poker_player using the foreign key, and its saved execution result matches the reference. This illustrates the kind of schema-related improvement observed, although one example cannot establish category-wide gains. Across the shared test set there were 201 corrections and 61 regressions. Remaining limitations include one seed, custom metrics, confounded experiment choices and provisional AI-assisted error labels. My conclusion is meaningful improvement under this protocol, not complete SQL reliability.
+
+QUESTIONS AND ANSWERS
+Q: Why did it improve? A: Task-specific supervision and greater adaptation flexibility are plausible; schema errors decreased, but the mechanism is not proven. Q: Did every query improve? A: No; there were regressions.
+
+SLIDE 12: 11. Demo and takeaways
+TIMING: 9:15–10:00 (includes brief demo)
+
+SPEAKING SCRIPT
+The public website lets us inspect recorded outputs generated on Hopper. It is not a live model service. Select an example, inspect the schema, compare both model queries with the reference, then show a failure as well as a correction. The headline result is 68.87 percent execution accuracy versus 55.29 percent before adaptation. The project demonstrates practical parameter-efficient adaptation with a reproducible pipeline. Thank you; the remaining slides provide supporting detail for questions.
+
+QUESTIONS AND ANSWERS
+Q: Can the professor type any question and get new model SQL? A: Not on the current static site. The editable walkthrough builds prompts and uses illustrative answers. Q: Can outputs be imported? A: Yes, recorded comparison JSON can be displayed.
+
+SLIDE 13: Backup · What exactly are A and B?
+TIMING: Backup
+
+SPEAKING SCRIPT
+A projects the input into the low-rank dimension; B projects it back to the layer output size. The adapter is a parallel additive adjustment, not an entirely separate model. Both matrices are optimized. Their product has constrained rank, which is the source of parameter efficiency.
+
+QUESTIONS AND ANSWERS
+Q: Is A compression like an autoencoder? A: It is a low-rank linear projection, but this is not trained as an independent reconstruction autoencoder.
+
+SLIDE 14: Backup · Where are the seven projections?
+TIMING: Backup
+
+SPEAKING SCRIPT
+The seven names refer to layer types, not seven scalar parameters. Each matching layer receives its own A/B matrices. The selected model attaches adapters throughout 28 blocks. No adapters are manually called one by one; the existing model forward pass uses them.
+
+QUESTIONS AND ANSWERS
+Q: Does q_proj explicitly identify a table? A: No; these roles are learned representations, not hand-coded SQL rules.
+
+SLIDE 15: Backup · Inside one Qwen decoder block
+TIMING: Backup
+
+SPEAKING SCRIPT
+Attention combines relevant preceding-token information under a causal mask. The gated feed-forward network transforms features at each position. These pretrained Qwen operations are implemented by Transformers, not newly implemented transformer blocks in the project. The saved pinned config specifies sliding-window attention disabled.
+
+QUESTIONS AND ANSWERS
+Q: Why a causal mask? A: To prevent seeing future tokens while predicting the next token. Q: What is softmax? A: It converts attention or output scores into normalized weights/probabilities.
+
+SLIDE 16: Backup · Loss and masking: a worked example
+TIMING: Backup
+
+SPEAKING SCRIPT
+Cross-entropy penalizes low probability for the correct next token. The minus-log examples illustrate why confident correct predictions have smaller loss. -100 is an ignore index, not a token generated by the model. Labels are masked, not the input.
+
+QUESTIONS AND ANSWERS
+Q: Does training execute SQL? A: No, execution is a separate evaluator. Q: Are padding labels fixed at 2,048? A: No; 2,048 is the maximum sequence length, and dynamic padding is used.
+
+SLIDE 17: Backup · How adapters and optimizer are coded
+TIMING: Backup
+
+SPEAKING SCRIPT
+get_peft_model wraps matching linear layers with LoRA. prepare_model_for_kbit_training prepares frozen quantized training. TrainingArguments selects paged AdamW and the learning rate. Trainer handles Accelerate backward, accumulation, optimizer stepping, scheduling and clearing gradients.
+
+QUESTIONS AND ANSWERS
+Q: What does 8-bit mean? A: Eligible optimizer states are stored compactly; it does not mean all adapter weights are 8-bit. Q: Why paged? A: Managed memory helps with memory pressure. Q: Did you implement the optimizer? A: No, I used the library implementation.
+
+SLIDE 18: Backup · All validation results in one table
+TIMING: Backup
+
+SPEAKING SCRIPT
+This table distinguishes validation from final test results. The best validation execution score is 64.03 for all-seven rank16. Rank32 has a slightly higher exact match than Q/V rank16 but lower execution accuracy, showing that metrics need not rank models identically.
+
+QUESTIONS AND ANSWERS
+Q: Did you test every combination? A: No. Ablations center on Q/V rank16; all possible rank-by-placement-by-prompt combinations were not explored.
+
+SLIDE 19: Backup · Checkpoint selection and overfitting
+TIMING: Backup
+
+SPEAKING SCRIPT
+Validation loss increases after epoch1 while training loss decreases. This supports overfitting under this schedule. Best-loss selection is configured, not early stopping. A model with slightly worse loss can still have better execution accuracy.
+
+QUESTIONS AND ANSWERS
+Q: Why not just train longer? A: More fitting can hurt generalization. Q: Can we verify the exact selected weights from the archive? A: The archive lacks adapter weights and checkpoint state; retain those originals separately.
+
+SLIDE 20: Backup · Final paired outcomes and uncertainty
+TIMING: Backup
+
+SPEAKING SCRIPT
+Net140 is not the total number of corrected examples. There were201 corrections offset by61 regressions. The cluster bootstrap retains database group structure and describes uncertainty for these fixed runs. It is not a repeated-seed result.
+
+QUESTIONS AND ANSWERS
+Q: Does every domain improve? A: No; battle_death and flight_2 regress. Q: Is a small rank difference statistically established? A: No.
+
+SLIDE 21: Backup · A regression and a reference limitation
+TIMING: Backup
+
+SPEAKING SCRIPT
+DISTINCT is not harmless: duplicate counts matter in the implemented multiset evaluator. The second case demonstrates that reference labels also need scrutiny. Database evidence supports an issue with literal case, but no score was retrospectively revised.
+
+QUESTIONS AND ANSWERS
+Q: Are all 228 semantic mismatches model mistakes? A: No, the category means executable result disagreement; some cases involve ambiguity or reference/representation issues.
+
+SLIDE 22: Backup · Error analysis and future improvements
+TIMING: Backup
+
+SPEAKING SCRIPT
+Automated categories identify execution outcomes, while manual-style inspection asks why the SQL differs. AI-assisted labels are provisional. Diagnostics support some actual defects and some reference issues, with one partially checked case. Future work includes more careful optimization, relevant value context, syntax/schema repair and stronger evaluation.
+
+QUESTIONS AND ANSWERS
+Q: Can we use the same final test to keep tuning? A: That risks test contamination; use validation for tuning and a fresh final holdout for new claims.
+
+SLIDE 23: Backup · Reproducibility and contribution
+TIMING: Backup
+
+SPEAKING SCRIPT
+The implementation uses established model and adapter libraries, with a custom surrounding research pipeline. Data splits, hashes, configurations and saved per-example scores make analyses reproducible. The uploaded analysis bundle is not a full weight/database archive. The project is a solo empirical study.
+
+QUESTIONS AND ANSWERS
+Q: How does it differ from the QLoRA paper? A: It applies the method to a small coder model on Spider with task-specific ablations, bounded execution evaluation and SQL error analysis. Q: Does the model run in the website? A: No, it shows recorded results.
+
+SLIDE 24: Backup · References and useful links
+TIMING: Backup
+
+SPEAKING SCRIPT
+Cite the original method papers, benchmark and software. Qwen declares Apache-2.0; retain dataset attribution and applicable license notices for redistributed excerpts. No 7B experiment or commercial-product benchmark was performed.
+
+QUESTIONS AND ANSWERS
+Q: Which alternative models could be tested? A: Qwen7B, other coder or SQL-specialized checkpoints, subject to hardware, licensing and fair evaluation.
