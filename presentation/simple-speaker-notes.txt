@@ -1,0 +1,29 @@
+SLIDE 1
+Say: My project teaches a small existing language model to turn an English question into a SQL query. I used QLoRA, which lets us train small add-on weights while keeping the original model frozen. I tested whether it improves accuracy, which settings help, and what mistakes remain. The model is Qwen2.5-Coder-1.5B-Instruct. This short deck is intended for about 7–10 minutes. Keep the original detailed deck available for technical questions.
+
+SLIDE 2
+Say: Someone asks a question in everyday language, but the database needs SQL. The model receives both the question and the database schema. The schema tells it which tables and columns exist. Writing SQL that runs is not enough: the query must also answer the intended question. This example is only an illustration, not a recorded model output. In the experiments I used the original Spider dataset with multiple database domains.
+
+SLIDE 3
+Say: Full fine-tuning updates all the original model weights, which is expensive. LoRA trains small matrices that add a learned update to selected layers. QLoRA also stores the frozen base model in a compressed 4-bit representation. The base remains frozen; the adapters learn from SQL examples. Not every computation or adapter parameter is 4-bit. If asked about rank: it controls adapter capacity and parameter count. We compared ranks 8,16,32. Method references: Dettmers et al.2023 arxiv2305.14314; Hu et al.2021 arxiv2106.09685.
+
+SLIDE 4
+Say: I built an experiment pipeline using Hugging Face libraries for model loading and adapter training, with project scripts for data preparation, evaluation, and analysis. I ran it on GMU Hopper. The baseline and adapted model use the same base model and evaluation questions. Validation data helped choose the settings; the reserved local test was used only after selection. The split was by database to test new schemas. Full data has 6,166 selected training questions, 834 validation questions, and 1,034 local-test questions.
+
+SLIDE 5
+Say: I compared four choices: adapter rank, where the adapters are placed, how much training data is used, and the prompt format. The all-projections rank-16 adapter with a plain prompt gave the highest observed validation execution accuracy, 64.03%. I froze that choice before testing. Important limitation: changing placement also changes the number of parameters, and changing data size at fixed epochs changes the number of updates.
+
+SLIDE 6
+Say: This is the main result. The pretrained model answered 570 of the 1,031 eligible held-out questions correctly. The selected adapter answered 710 correctly. That is 55.29% versus 68.87%, a gain of 13.58 percentage points. Three reference queries failed evaluation limits, so the same three were excluded from both execution scores. Exact match across all 1,034 questions also improved, from 26.21% to 43.71%. These are custom local-test metrics from one seed.
+
+SLIDE 7
+Say: The experiments gave three useful lessons. First, rank 8 was almost as accurate as rank 16, so larger adapters were not automatically better. Second, accuracy rose with more data and the broader adapter placement performed best, although update budget and parameter count also changed. Third, training loss kept falling while validation loss increased after the first epoch. That suggests overfitting and supports choosing the best validation checkpoint rather than simply the final epoch.
+
+SLIDE 8
+Say: The model is better overall but still makes mistakes. In one real example, it counts airports when the question asks about airlines. Some saved failures also expose evaluation conventions, such as requiring a particular output-column order. Across the shared held-out subset, the adapter corrected 201 baseline failures but introduced 61 regressions. We inspected 40 sampled semantic mismatches with AI assistance and collected targeted database evidence. These annotations still need independent student validation; original scores were not changed.
+
+SLIDE 9
+Demo plan: open the website,where12real saved examples load automatically. Show the poker-player names example dev-659:baseline selects all people,adapter correctly adds the poker-player join. Then show airlines-from-USA dev-195:baseline is correct,adapter regresses to airports. Explain that labels are recorded evaluation outcomes. Use the question selector,expand schema,and show reference SQL. Example walkthrough is hand-authored and can build a prompt but is not live inference. Do not claim arbitrary live questions are supported. Keep the full detailed deck as backup if the professor asks about evaluation denominators or the bootstrap interval.
+
+SLIDE 10
+Close: The main goal was achieved under our fixed single-seed protocol:parameter-efficient adaptation improved the small coder model on held-out databases. The study also shows that larger rank,longer training,or more elaborate instructions are not automatically better. The limitations are custom metrics,public benchmark exposure,one seed,coupled capacity/update budgets,and AI-assisted annotation pending independent validation. Core experiments and held-out testing are complete;retain adapters and source artifacts and finish final attribution/review requirements. References:Dettmers etal2023QLoRA https://arxiv.org/abs/2305.14314;Hu etal2021LoRA https://arxiv.org/abs/2106.09685;Yu etal2018Spider https://arxiv.org/abs/1809.08887;Wolf etal2020Transformers https://aclanthology.org/2020.emnlp-demos.6/. Qwen model:https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct. Software:Transformers,PEFT,Accelerate,datasets,bitsandbytes. Detailed citations and exact versions are in the report and original19-slide deck.
