@@ -1,0 +1,461 @@
+{
+  "title": "Parameter-Efficient Fine-Tuning of a Small Language Model for Text-to-SQL Generation with QLoRA: An Empirical Study",
+  "blocks": [
+    [
+      "h",
+      "1. Introduction and research questions"
+    ],
+    [
+      "p",
+      "Natural-language interfaces can make relational data more accessible, but translating a question into SQL requires more than producing syntactically valid code. A system must ground names in an unfamiliar schema, select the intended population, compose joins and aggregation, and preserve details such as duplicates and ordering. Small open models offer an attractive deployment footprint, yet their out-of-the-box SQL accuracy may be insufficient. Full fine-tuning also requires gradients and optimizer state for the base weights, increasing training memory requirements."
+    ],
+    [
+      "p",
+      "This project investigates whether QLoRA can adapt a small pretrained coder model for cross-domain text-to-SQL. LoRA expresses each trainable weight adjustment through low-rank matrices [2]; QLoRA combines adapters with a quantized frozen base [1]. The contribution is an empirical implementation and analysis pipeline, not a new architecture or optimization algorithm. Established libraries implement the transformer, quantization and adapter primitives; project-specific code controls schema preparation, prompts, experiments, bounded SQL evaluation and result analysis."
+    ],
+    [
+      "p",
+      "The study asks five questions: (1) Does fine-tuning improve the same model relative to its no-adapter baseline? (2) How does adapter rank affect accuracy? (3) How does adapting attention and feed-forward projections compare with query/value projections alone? (4) How does training-data fraction affect accuracy under a fixed-epoch schedule? (5) Does a structured prompt outperform a plain instruction? A final question concerns the remaining errors and the reliability of the evaluation itself."
+    ],
+    [
+      "p",
+      "The original proposal is fulfilled through rank, placement, data-fraction and prompt comparisons, followed by reserved local-test evaluation and qualitative analysis. The optional 7B comparison was not performed. The optional demonstration was implemented as an accessible recorded-output website rather than a live model service. This distinction avoids implying that arbitrary questions entered in the browser receive fresh predictions."
+    ],
+    [
+      "p",
+      "Related work provides both the adaptation methods and the benchmark. Spider evaluates schema-conditioned SQL across databases [3]. Transformers and PEFT supply reusable model and adaptation infrastructure [4,5]. Work on distilled test suites motivates caution when treating agreement on a single database as semantic equivalence [7]. This project uses a custom local evaluator and does not claim to reproduce official Spider exact-set or test-suite scores."
+    ],
+    [
+      "h",
+      "2. Dataset and preprocessing"
+    ],
+    [
+      "p",
+      "Spider provides questions, reference queries, schemas, and SQLite databases across domains [3]. Seed-42 database holdout from the Spider training split yields 6,166 training questions across 126 databases and 834 validation questions across 14 databases. Original public dev is reserved as a 1,034-question local test across 20 databases. train_others.json and the released original test files are excluded. The pipeline records source and split checksums in manifest.json. Later analysis verified the supplied local-test checksum and used recorded metadata for the training/validation split."
+    ],
+    [
+      "table",
+      [
+        [
+          "Split",
+          "Questions",
+          "Databases",
+          "Role"
+        ],
+        [
+          "Training",
+          "6,166",
+          "126",
+          "Adapter fitting"
+        ],
+        [
+          "Validation",
+          "834",
+          "14",
+          "Checkpoint/configuration selection"
+        ],
+        [
+          "Reserved local test",
+          "1,034",
+          "20",
+          "Final evaluation after selection"
+        ]
+      ]
+    ],
+    [
+      "p",
+      "Each prepared record stores an ID, question, reference SQL, database ID, relative SQLite path and serialized schema. spider_schema() produces CREATE TABLE statements with original table/column names, types and primary keys, followed by foreign-key comments. Database contents are not embedded in the prompt. prepare_spider() uses grouped_split(seed=42) and writes JSONL files; schema and question fields are therefore reproducible inputs to generation. The reserve is Spider public development data, not an official hidden test set. Database disjointness prevents overlap in this fine-tuning split but does not rule out exposure during base-model pretraining."
+    ],
+    [
+      "p",
+      "Training subsets are created by the same seeded shuffle and prefix selection, giving nested 25%, 50% and full-data samples. encode_example() tokenizes the entire prompt plus reference completion and EOS. If the result exceeds 2,048 tokens, the entire example is discarded rather than truncating away part of the target SQL. Full-data training retains 6,084 of 6,166 examples; the 25% subset retains 1,521 of 1,541 and the 50% subset retains 3,045 of 3,083. All 834 validation examples fit the training-length limit."
+    ],
+    [
+      "p",
+      "The code also includes an optional sql-create-context preparation path that deduplicates records and groups by exact schema hash. That path has no supplied executable database and therefore supports exact-match evaluation only. It was a development option and is not the source of the reported Spider results. Related-but-nonidentical schemas can overlap semantically under exact-schema grouping, so its split protocol should not be equated with Spider database-disjoint evaluation."
+    ],
+    [
+      "h",
+      "3. Model, prompting and parameter-efficient training"
+    ],
+    [
+      "p",
+      "The base model is Qwen/Qwen2.5-Coder-1.5B-Instruct [6], pinned in recorded Hopper runs to revision 2e1fd397ee46e1388853d2af2c993145b0f1098a. load_model() calls AutoModelForCausalLM.from_pretrained() with BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type=\"nf4\", bnb_4bit_use_double_quant=True). Computation uses bfloat16 when the GPU supports it and float16 otherwise. Quantization reduces storage for the frozen base; it does not mean that all tensors or arithmetic operate in four bits."
+    ],
+    [
+      "fig",
+      [
+        "/workspace/work/text2sql-repo/report/final-report-architecture.png",
+        "Figure 1. Training and inference architecture. Reference SQL participates in supervised training targets; inference receives only the question and schema. The feedback path changes LoRA weights, not the frozen base."
+      ]
+    ],
+    [
+      "p",
+      "The pretrained decoder contains 28 transformer blocks. Attention uses query, key, value and output projections; the gated feed-forward network uses gate, up and down projections. The selected adapter configuration targets all seven projection types in every block. For an adapted linear transformation, y = W0 x + (alpha/r) B A D(x), where W0 is frozen, A has shape r by input dimension, B has shape output dimension by r, and D denotes adapter dropout during training. Rank r controls adapter capacity. For r=16, alpha=32 and dropout=0.05, the adapter scale is 2. PEFT attaches these updates without replacing the original base weights."
+    ],
+    [
+      "p",
+      "The reference comparison targets q_proj and v_proj only and has 2,179,072 trainable parameters at rank 16. The selected model additionally targets k_proj, o_proj, gate_proj, up_proj and down_proj, yielding 18,464,768 trainable parameters, approximately 1.2% of the base model scale and 8.47 times the Q/V adapter count. Both placements keep the original base frozen. Placement and trainable capacity therefore change together; their effects cannot be separated from this comparison alone."
+    ],
+    [
+      "p",
+      "core.prompt() combines an instruction, schema and question. The selected plain instruction is \u201cWrite one SQLite SELECT query. Return SQL only.\u201d The structured alternative adds SQLite-expert wording and schema/question tags. messages() wraps one user message, and render() applies the pretrained tokenizer chat template with an assistant-generation prefix. The structured experiment changes wording and formatting together, not just XML-style tags."
+    ],
+    [
+      "p",
+      "Training uses teacher forcing: the correct SQL follows the prompt, and the model predicts each next completion token from preceding tokens. The objective is L = -(1/N) sum over unmasked target positions of log p_theta(s_t | prompt, s_<t). Transformers performs the causal shift internally. Prompt and padding labels are -100, excluding them from the loss while retaining prompt tokens as attention context. SQL and EOS tokens contribute. This is next-token cross-entropy, not execution-based reinforcement learning."
+    ],
+    [
+      "table",
+      [
+        [
+          "Setting",
+          "Value / behavior"
+        ],
+        [
+          "Selected rank / alpha / dropout",
+          "16 / 32 / 0.05; no adapter bias"
+        ],
+        [
+          "Optimizer / initial learning rate",
+          "Paged 8-bit AdamW / 0.0002"
+        ],
+        [
+          "Schedule / epochs",
+          "Linear decay; no warmup configured / 3 epochs"
+        ],
+        [
+          "Microbatch / accumulation",
+          "1 / 16; effective batch 16 on one GPU"
+        ],
+        [
+          "Length / random seed",
+          "2,048 training tokens / 42"
+        ],
+        [
+          "Checkpoint selection",
+          "Lowest validation loss; evaluate/save each epoch"
+        ],
+        [
+          "Generation",
+          "Greedy; maximum 256 new tokens"
+        ]
+      ]
+    ],
+    [
+      "p",
+      "prepare_model_for_kbit_training() freezes the base and enables gradient checkpointing; get_peft_model() adds LoRA A/B matrices. Trainer.train() manages forward computation, loss, backpropagation and optimizer updates. Gradients accumulate across 16 microbatches before an update; partial groups can differ. Non-reentrant gradient checkpointing saves activation memory by recomputing values. Training disables the model cache. Tokenizer padding is right-sided for training and left-sided for inference; with microbatch one and dynamic padding, training normally needs no padding positions."
+    ],
+    [
+      "p",
+      "Validation and checkpoint saving occur after each epoch, with load_best_model_at_end=True, metric_for_best_model=\"eval_loss\", greater_is_better=False and save_total_limit=2. All three epochs run; selecting the lowest-loss checkpoint is not early stopping. Trainer saves the chosen adapter and tokenizer, while project code records configuration, dataset hashes, token counts, training time, trainable parameter count, GPU name, peak PyTorch-allocated memory, training history and a pip environment listing."
+    ],
+    [
+      "h",
+      "4. Experimental and evaluation protocol"
+    ],
+    [
+      "p",
+      "Experiments ran as Slurm batch jobs on George Mason University\u2019s Hopper cluster, using one NVIDIA A100 3g.40gb MIG allocation, four CPU cores and 32 GB host memory. The reported software stack was PyTorch 2.6.0+cu124, Transformers 4.51.3, PEFT 0.15.2, Accelerate 1.6.0, datasets 3.5.0 and bitsandbytes 0.45.5 [4,5,8]. TRL was not used in these recorded runs. The Q/V rank-16 training run took approximately 86.6 minutes; the selected all-projection run took 129.2 minutes. Recorded peak PyTorch-allocated GPU memory was 4.77 and 4.90 GiB respectively; these figures exclude some GPU overhead and do not describe the entire 40 GB allocation as consumed memory."
+    ],
+    [
+      "p",
+      "predict() loads the same quantized base with either no adapter or PeftModel.from_pretrained(..., adapter). model.eval() and torch.inference_mode() prevent training behavior and gradient recording. Greedy model.generate(do_sample=False, max_new_tokens=256) produces tokens autoregressively until EOS or the limit. Only the newly generated portion is decoded. The code checks prompt length plus generation budget against model context capacity. No retrieval, external query repair, or execution-guided decoding is added."
+    ],
+    [
+      "p",
+      "All nine validation runs contain the same 834 question IDs and file hash, with zero reference execution errors. Baselines match the prompt and quantization settings used by their corresponding adapter experiments. Rank comparisons use 8, 16 and 32 on Q/V projections; placement compares Q/V versus all seven at rank 16; data-size and prompt comparisons use rank-16 Q/V adapters. The final all-seven plain/full-data configuration was selected by highest observed validation execution accuracy. Its selection record and configurations were frozen before reserved-test inference."
+    ],
+    [
+      "p",
+      "The CLI evaluate command enforces identical data/prediction ID sets with no duplicates. score() extracts a whole fenced SQL block if present and computes normalized exact match. normalize_sql() lowercases unquoted tokens, preserves quoted strings and identifiers, and removes trailing semicolons. Exact match is the fraction of matching normalized token tuples, not official Spider structural matching. It can reject different SQL formulations that correctly answer the same question."
+    ],
+    [
+      "p",
+      "For execution comparison, execute() runs the reference and prediction against the same SQLite database using a read-only connection, query-only mode and an authorizer blocking writes and dangerous file/extension functions. A VM progress handler enforces a two-second deadline and result materialization is capped at 10,000 rows. If the reference has an outermost ORDER BY, ordered result lists are compared; otherwise Counter comparisons preserve duplicate multiplicities. Column positions remain strict and floating-point tolerance is not implemented. A failed prediction is incorrect; a failed reference is unscorable, not an automatic model error."
+    ],
+    [
+      "p",
+      "Execution accuracy is the number of result-matching predictions divided by scorable questions. Reference failures initially produced unequal test denominators. To make the final comparison fair, the union of three reference-failure IDs was excluded from both models: dev-455 and dev-456 exceeded the row cap; dev-459 timed out in the selected evaluation. This leaves the same 1,031 execution questions. Exact match still uses all 1,034. The original metrics and scores remain preserved; the shared-subset correction changes scoring eligibility, not models or predictions."
+    ],
+    [
+      "h",
+      "5. Validation results and ablations"
+    ],
+    [
+      "table",
+      [
+        [
+          "Configuration",
+          "Exact match",
+          "Execution",
+          "Correct / 834"
+        ],
+        [
+          "Pretrained / plain",
+          "21.82%",
+          "52.64%",
+          "439"
+        ],
+        [
+          "Rank 8 / QV",
+          "31.41%",
+          "61.39%",
+          "512"
+        ],
+        [
+          "Rank 16 / QV",
+          "31.77%",
+          "61.63%",
+          "514"
+        ],
+        [
+          "Rank 32 / QV",
+          "32.85%",
+          "60.67%",
+          "506"
+        ],
+        [
+          "Rank 16 / all projections",
+          "35.01%",
+          "64.03%",
+          "534"
+        ],
+        [
+          "25% data / QV",
+          "28.18%",
+          "56.95%",
+          "475"
+        ],
+        [
+          "50% data / QV",
+          "29.98%",
+          "58.39%",
+          "487"
+        ],
+        [
+          "Pretrained / structured",
+          "21.10%",
+          "52.04%",
+          "434"
+        ],
+        [
+          "Rank 16 / structured",
+          "30.70%",
+          "59.83%",
+          "499"
+        ]
+      ]
+    ],
+    [
+      "fig",
+      [
+        "validation_comparison.png",
+        "Figure 2. Completed validation experiments on the same 834 questions. Small differences between adapter configurations are descriptive single-seed results, not established significance claims."
+      ]
+    ],
+    [
+      "p",
+      "Ranks 8, 16, and 32 produce 61.39%, 61.63%, and 60.67% execution accuracy. Rank 8 uses half the rank-16 trainable parameters and is only two correct queries behind; this is not an equivalence test. Rank 32 has higher exact match but lower execution accuracy. Rank does not show a monotonic execution benefit in these runs."
+    ],
+    [
+      "p",
+      "Adapter placement on all seven projections reaches 64.03% execution accuracy, versus 61.63% for Q/V rank 16, a gain of 2.40 percentage points or 20 correct validation answers. This is the highest observed validation execution score and determined the final configuration. The gain accompanies an 8.47-fold increase in trainable adapter parameters; a matched-parameter placement experiment would be needed to isolate the location effect."
+    ],
+    [
+      "p",
+      "Data fractions of 25%, 50% and 100% yield execution accuracies of 56.95%, 58.39% and 61.63%. This supports a beneficial trend under the chosen training schedule, but fixed epochs also produce 285, 570 and 1,140 optimizer steps. Increased data diversity and increased update budget are confounded. The experiment does not establish how the fractions would compare at matched compute or matched optimization steps."
+    ],
+    [
+      "p",
+      "Structured-prompt fine-tuning reaches 59.83%, improving over its matching 52.04% pretrained baseline but trailing the plain adapter by 1.80 points. Plain and structured pretrained baselines themselves differ (52.64% versus 52.04%). Thus the evidence supports using the plain template for this study, not a general rule that structured prompts are worse. No additional rank or prompt selection was performed using reserved-test results."
+    ],
+    [
+      "h",
+      "6. Reserved local-test results"
+    ],
+    [
+      "p",
+      "The held-out comparison tests whether the validation-selected improvement extends to database schemas outside fine-tuning and validation. Both prediction files cover all 1,034 reserved question IDs and have the same verified data hash. Table 4 reports the shared-denominator execution comparison alongside exact match, whose denominator remains unchanged."
+    ],
+    [
+      "table",
+      [
+        [
+          "Held-out metric",
+          "Pretrained",
+          "Selected QLoRA"
+        ],
+        [
+          "Execution accuracy (n=1,031)",
+          "55.29% (570)",
+          "68.87% (710)"
+        ],
+        [
+          "Normalized exact match (n=1,034)",
+          "26.21% (271)",
+          "43.71% (452)"
+        ],
+        [
+          "Net execution improvement",
+          "\u2014",
+          "13.58 percentage points"
+        ]
+      ]
+    ],
+    [
+      "fig",
+      [
+        "heldout_comparison.png",
+        "Figure 3. Pretrained versus validation-selected QLoRA on the reserved local test. Execution uses a shared 1,031-question subset; exact match uses all 1,034 questions."
+      ]
+    ],
+    [
+      "p",
+      "Paired outcomes are 509 shared successes, 201 baseline failures corrected by the adapter, 61 baseline successes lost, and 260 shared failures. The net increase is 140 correct queries. A paired bootstrap resampling the 20 database clusters with replacement (10,000 replicates, seed 42), while retaining question-weighted accuracy, gives a 95% percentile interval of 9.53 to 17.97 percentage points for the gain. This estimates database-sampling uncertainty conditional on these two trained models; it does not quantify training-seed variability, annotation error, or deadline instability."
+    ],
+    [
+      "p",
+      "Execution improves on 18 of the 20 databases, but decreases on battle_death (62.50% to 56.25%, 16 questions) and flight_2 (86.25% to 81.25%, 80 questions). Per-database denominators vary substantially, so the aggregate is question-weighted and does not imply uniform improvement across domains."
+    ],
+    [
+      "p",
+      "The exact-match increase is 17.50 percentage points, from 271 to 452 matching queries. The execution gain is 13.58 percentage points, not a 13.58% relative increase. Baseline execution was initially reported as 570/1,032; the common comparison uses 570/1,031. The selected count remains 710/1,031. Reporting the shared denominator avoids attributing a reference timeout to model behavior."
+    ],
+    [
+      "p",
+      "These results support the primary project goal: the same small model improves substantially after adapter training on this protocol. They do not establish parity with larger language models, commercial text-to-SQL products, or published official Spider scores, because those systems were not evaluated under this experiment. Neither public-dev reservation nor database disjointness proves absence of base-model pretraining exposure."
+    ],
+    [
+      "h",
+      "7. Error analysis and qualitative examples"
+    ],
+    [
+      "p",
+      "On the common execution subset, the baseline has 224 schema errors, 223 executable semantic mismatches, 11 other execution errors, and 3 resource-limit failures. The selected adapter has 92 schema errors, 228 executable semantic mismatches, and 1 resource-limit failure. Schema failures decrease substantially, but an executable query is not necessarily correct. Semantic mismatch counts cannot by themselves identify joins, filters, or other causes."
+    ],
+    [
+      "table",
+      [
+        [
+          "Case",
+          "Observed behavior and interpretation"
+        ],
+        [
+          "dev-659: corrected join",
+          "Question asks for poker-player names. Baseline selects all people; adapter joins people to poker_player and matches the reference."
+        ],
+        [
+          "dev-866: regression",
+          "Question asks for high-school grades. Adapter adds DISTINCT, deleting duplicate grades; baseline matches the reference row multiplicities."
+        ],
+        [
+          "dev-195: regression",
+          "Question asks how many airlines are from USA. Adapter counts airports rather than airlines."
+        ],
+        [
+          "dev-50: scoring limitation",
+          "Both queries group by pet type and compute maximum weight. Baseline reverses output column order; the evaluator requires reference column order."
+        ],
+        [
+          "dev-387: observed reference issue",
+          "Anne Walker has the title-case hometown named in the question. The prediction excludes her; the lowercase reference inequality retains her. This is a reference-case artifact."
+        ]
+      ]
+    ],
+    [
+      "p",
+      "For a concrete correction, dev-659 asks \u201cWhat are the names of poker players?\u201d The baseline predicts SELECT Name FROM people, which returns all people. The adapter predicts SELECT T2.Name FROM poker_player AS T1 JOIN people AS T2 ON T1.People_ID = T2.People_ID, restricting results to the intended population. The reference uses the same join relation with different aliases. The saved execution labels mark the baseline incorrect and the adapter correct. This illustrates schema-conditioned selection and joining, but is an explanatory example rather than a randomly sampled estimate of join improvements."
+    ],
+    [
+      "p",
+      "Conversely, dev-866 illustrates a regression: adding DISTINCT to a request for grades removes repeated rows, causing disagreement with the reference multiset. dev-195 counts airports when the question asks for USA airlines. These failures show that valid SQL can still answer the wrong question. Corrected and regressed cases should both appear in a demonstration; displaying only successful corrections would hide an important limitation."
+    ],
+    [
+      "p",
+      "AI-assisted SQL inspection provisionally annotated all 40 seed-42 sampled cases from the 228 selected-model executable mismatches. Primary labels are table/column grounding (11/40, 27.5%), aggregation/grouping (7/40, 17.5%), joins (3/40), filters/values (3/40), projection (3/40), set/nested logic (3/40), ordering/limit (2/40), and ambiguous/reference issues (8/40, 20.0%). Secondary flags identify reference or wording concerns in 13 cases, including some with definite query defects. Targeted Hopper outputs cover all 11 requested value checks: ten are adequate and dev-448 has only unmatched name samples. Five checks support model defects, two identify reference/representation issues, and three leave wording ambiguous. For dev-287, unique shop names and matching reordered results isolate strict column-order scoring; for dev-387, stored title case reveals a reference-case error. Primary labels remain unchanged. These AI-assisted interpretations await student validation, describe only this sample, and do not alter original scores. The workbook retains outputs, rationales, and caveats."
+    ],
+    [
+      "p",
+      "Error-annotation procedures were AI-assisted. They are not presented as independently human-validated judgments or as an official relabeling of Spider. Student validation remains pending. Sample frequencies describe the 40 inspected executable mismatches, not all failures or all test questions. Potential reference issues can coexist with definite model defects, and output agreement after a column permutation does not establish equivalence on every possible database. Original accuracy values were not changed in response to qualitative findings."
+    ],
+    [
+      "h",
+      "8. Learning behavior and limitations"
+    ],
+    [
+      "fig",
+      [
+        "validation_learning_curves.png",
+        "Figure 4. Validation token loss by epoch. All supplied histories have their lowest measured loss at epoch 1; subsequent decreases in training loss do not imply improved generalization."
+      ]
+    ],
+    [
+      "p",
+      "Every supplied training history has its lowest measured validation token loss at epoch 1, while later training losses continue decreasing. The selected all-projections run has validation losses 0.2244, 0.2682, and 0.3328; the Q/V reference has 0.2188, 0.2483, and 0.2828. This supports overfitting under the three-epoch schedule. Source code requests best-validation-loss checkpoint reload, and the user supplied explicit state verification for Q/V checkpoint-381. The bundle does not contain checkpoint state or adapter weights, so selected-weight identity cannot be independently confirmed from the archive."
+    ],
+    [
+      "p",
+      "Cross-configuration loss ranking differs from execution ranking: the all-projections adapter has a worse best validation loss than Q/V but higher execution accuracy. Token likelihood and task-level correctness are distinct objectives. Additional epochs should not be justified merely by declining training loss."
+    ],
+    [
+      "p",
+      "A single training seed limits confidence in small configuration differences. The database-cluster bootstrap reflects sampling uncertainty for the fixed models, not variability across independent training runs. Adapter placement changes capacity, data fractions change update count, and prompt templates change wording and formatting. These confounds are explicitly retained in the interpretation rather than treated as isolated causal effects."
+    ],
+    [
+      "p",
+      "The evaluator has several limitations: result equality on one database can be coincidental, correct queries can differ in output-column order, floating-point comparisons are strict, and deadlines can change reference eligibility between runs. The shared-subset protocol repairs comparability for observed failures but does not replace a stable official test-suite evaluation. Future work should use official evaluation tooling and multiple database instances where available [7]."
+    ],
+    [
+      "p",
+      "Run logs included compatibility and environment warnings. Training and validation progressed, and recorded jobs completed; warnings are not evidence by themselves that outputs are invalid. Inspection of the pinned model configuration shows use_sliding_window=false, although an SDPA-related warning was emitted. This is not a backend-equivalence test. The loss-label warning also does not override the explicitly supplied label tensors and observed validation loss. Sampling-parameter warnings arise from inherited settings under greedy decoding and do not justify changing the completed evaluation protocol."
+    ],
+    [
+      "p",
+      "The final analysis was reconstructed from saved predictions, scores, metadata and histories, rather than rerunning all training and SQL evaluation. The supplied result archive lacks adapter weights, checkpoint state, training/validation JSONL and per-run environment files. Targeted Hopper diagnostics supplement that archive but are not full benchmark re-execution. The source requests best-checkpoint reload, and Q/V checkpoint-381 was explicitly inspected during the project; the selected adapter weight identity cannot be independently confirmed from the analysis archive alone. Original weights, state and environments should therefore accompany an archival submission where feasible."
+    ],
+    [
+      "h",
+      "9. Reproducibility, demonstration and conclusion"
+    ],
+    [
+      "p",
+      "The repository separates dataset preparation (data.py), prompt and SQL evaluation utilities (core.py), quantized model loading/training/generation (model.py), CLI orchestration (cli.py) and experiment analysis. The command sequence is prepare -> train -> predict -> evaluate -> analyze. Configurations record rank, targets, training fraction, prompt, length, seed and generation budget. Data manifests and prediction metadata contain SHA-256 hashes. analysis/final retains validation tables, paired outcomes, per-database results, figures, annotated cases, diagnostic evidence and preserved source metrics."
+    ],
+    [
+      "p",
+      "Transformers supplies Qwen and Trainer, PEFT supplies LoRA, bitsandbytes supplies quantization and the paged optimizer, and PyTorch supplies tensor operations/autograd. The project implements the surrounding experimental pipeline and evaluator. The base-model repository declares Apache-2.0; dataset-derived excerpts retain Spider attribution and the applicable CC BY-SA 4.0 notices. Libraries and data sources are cited in the references. No claim is made that QLoRA, LoRA, Qwen or Spider was created by this project."
+    ],
+    [
+      "p",
+      "The public demo at https://chetsp.github.io/text2sql-qlora/ is a static GitHub Pages site. It displays 12 curated saved comparisons: four corrections, three regressions, three shared failures and two shared successes. Visitors can inspect questions, schemas, reference SQL, both model outputs and saved execution labels. Examples are curated rather than a random accuracy sample. The alternate editable walkthrough builds prompts and displays hand-authored illustrations; importing JSON displays additional recorded outputs. Neither mode performs live model inference or SQL execution. A future live service would require a separately hosted model backend."
+    ],
+    [
+      "p",
+      "In conclusion, QLoRA achieved the project\u2019s primary objective: adapting a small frozen coder model improved schema-conditioned SQL generation. The validation-selected all-seven rank-16 model increased held-out execution accuracy from 55.29% to 68.87%, with 140 additional correct answers on the common subset, while full-set normalized exact match increased from 26.21% to 43.71%. Rank was not monotonically beneficial, larger data/update budgets helped, structured prompts were not automatically better, and later epochs overfit according to validation loss."
+    ],
+    [
+      "p",
+      "Likely explanations include task-specific supervision and greater adaptation flexibility across attention and feed-forward processing. The reduction in schema errors is consistent with improved schema use, but the experiment does not prove the internal mechanism or isolate placement from capacity. Remaining semantic errors, regressions and reference artifacts demonstrate why execution checks and qualitative inspection are complementary. The most useful extensions are repeated seeds, matched-capacity placement, matched-update data comparisons, official test-suite evaluation and independent validation of the sampled annotations. The optional larger-model comparison remains future work."
+    ],
+    [
+      "p",
+      "Individual contribution: Chetana Patel conducted this solo project, integrating the training/evaluation pipeline, running experiments on GMU Hopper, examining results, and preparing the demonstration and report. Established open-source implementations supply the model and adaptation algorithms. AI tools assisted code/document preparation and provisional error interpretation; those annotations are explicitly identified as awaiting independent student validation."
+    ]
+  ],
+  "references": [
+    "[1] Dettmers, T., Pagnoni, A., Holtzman, A., and Zettlemoyer, L. (2023). QLoRA: Efficient Finetuning of Quantized LLMs. https://arxiv.org/abs/2305.14314",
+    "[2] Hu, E. J., et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models. https://arxiv.org/abs/2106.09685",
+    "[3] Yu, T., et al. (2018). Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL. https://arxiv.org/abs/1809.08887. Dataset and terms: https://yale-lily.github.io/spider",
+    "[4] Wolf, T., et al. (2020). Transformers: State-of-the-Art Natural Language Processing. https://aclanthology.org/2020.emnlp-demos.6/",
+    "[5] Hugging Face PEFT, Accelerate and datasets; bitsandbytes. https://github.com/huggingface/peft ; https://github.com/huggingface/accelerate ; https://github.com/huggingface/datasets ; https://github.com/bitsandbytes-foundation/bitsandbytes . Versions used: PEFT 0.15.2, Accelerate 1.6.0, datasets 3.5.0 and bitsandbytes 0.45.5.",
+    "[6] Qwen Team. Qwen2.5-Coder-1.5B-Instruct model card and configuration. https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct. Exact revision: 2e1fd397ee46e1388853d2af2c993145b0f1098a.",
+    "[7] Zhong, R., Yu, T., and Klein, D. (2020). Semantic Evaluation for Text-to-SQL with Distilled Test Suites. https://arxiv.org/abs/2010.02840",
+    "[8] PyTorch. Tensor computation, autograd and neural-network library. https://pytorch.org/ ; source: https://github.com/pytorch/pytorch . Version used: 2.6.0+cu124.",
+    "[9] Hugging Face Transformers source. https://github.com/huggingface/transformers . Version used: 4.51.3.",
+    "[10] SQLite. Database engine and SQL documentation. https://www.sqlite.org/ ; Python sqlite3 interface: https://docs.python.org/3/library/sqlite3.html .",
+    "[11] Patel, C. Project source, configurations and analysis artifacts. https://github.com/chetsp/text2sql-qlora . Recorded demonstration: https://chetsp.github.io/text2sql-qlora/ .",
+    "[12] George Mason University Office of Research Computing. Hopper cluster. https://orc.gmu.edu/ .",
+    "[13] Spider dataset attribution and license notice. https://yale-lily.github.io/spider ; Creative Commons Attribution-ShareAlike 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ."
+  ]
+}
