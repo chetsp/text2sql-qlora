@@ -27,21 +27,31 @@ def h(t): blocks.append(('h',t))
 def table(t): blocks.append(('table',t))
 def fig(name,caption): blocks.append(('fig',(name,caption)))
 
-# Native, labeled training/inference architecture figure, exported for both document formats.
-figp,ax=plt.subplots(figsize=(10,4.5)); ax.set_xlim(0,10);ax.set_ylim(0,4.5);ax.axis('off')
-def box(x,y,w,hh,text,color):
-    ax.add_patch(FancyBboxPatch((x,y),w,hh,boxstyle='round,pad=0.04',edgecolor=color,facecolor='#f1f5fa',linewidth=1.4))
-    ax.text(x+w/2,y+hh/2,text,ha='center',va='center',fontsize=9,color='#15354b')
-def arrow(a,b,color='#274c70'):ax.annotate('',xy=b,xytext=a,arrowprops=dict(arrowstyle='->',color=color,lw=1.5))
-ax.text(.1,4.15,'TRAINING: reference SQL supplies targets; only adapters update',fontsize=10,fontweight='bold',color='#7040a0')
-box(.1,2.8,2.1,.9,'Question + schema\n+ reference SQL','#7040a0');box(2.6,2.8,2.1,.9,'Chat template / tokens\nPrompt labels = -100','#7040a0');box(5.1,2.8,2.1,.9,'Frozen 4-bit Qwen\n+ LoRA A/B (rank 16)','#7040a0');box(7.6,2.8,2.2,.9,'SQL-token cross-entropy\nBackprop + optimizer','#7040a0')
-for x in [2.2,4.7,7.2]:arrow((x,3.25),(x+.4,3.25),'#7040a0')
-ax.annotate('',xy=(6.15,2.8),xytext=(8.7,2.8),arrowprops=dict(arrowstyle='->',connectionstyle='bar,fraction=0.18',color='#7040a0'))
-ax.text(7.4,2.25,'Update A/B only; base remains frozen',ha='center',fontsize=9,color='#7040a0')
-ax.text(.1,1.8,'INFERENCE AND EVALUATION: no weight updates',fontsize=10,fontweight='bold',color='#18765e')
-for x,text in [(.1,'New question + schema\nChat template / tokens'),(2.6,'Same frozen Qwen\n+ saved trained adapters'),(5.1,'Greedy generation\nAt most 256 new tokens'),(7.6,'SQL text / SQLite checks\nMetrics + error analysis')]:box(x,.45,2.1 if x<7.6 else 2.2,.95,text,'#18765e')
-for x in [2.2,4.7,7.2]:arrow((x,.93),(x+.4,.93),'#18765e')
-figp.tight_layout(); arch=OUT/'final-report-architecture.png';figp.savefig(arch,dpi=220,bbox_inches='tight');plt.close(figp)
+# Report architecture: feedback is routed outside boxes, with explicit training/inference separation.
+figp,ax=plt.subplots(figsize=(10,4.5));ax.set_xlim(0,10);ax.set_ylim(0,4.5);ax.axis('off')
+def box(x,y,w,hh,label,color):
+    ax.add_patch(FancyBboxPatch((x,y),w,hh,boxstyle='round,pad=0.035',edgecolor=color,facecolor='#f4f7fb',linewidth=1.5))
+    ax.text(x+w/2,y+hh/2,label,ha='center',va='center',fontsize=11,color='#15354b',linespacing=1.25)
+def arrow(a,b,color='#274c70'):
+    ax.annotate('',xy=b,xytext=a,arrowprops=dict(arrowstyle='->',color=color,lw=1.7,shrinkA=0,shrinkB=0))
+purple='#7040a0';green='#18765e'
+ax.text(.12,4.13,'TRAINING  |  Learn the adapter weights',fontsize=12,fontweight='bold',color=purple)
+training=[('Question + schema\n+ reference SQL'),('Chat template\nTokenization\nPrompt labels: -100'),('Frozen 4-bit Qwen\n+ trainable LoRA\nA/B matrices'),('SQL-token loss\nBackpropagation\nOptimizer update')]
+for x,label in zip([.12,2.62,5.12,7.62],training):box(x,2.82,2.2,.92,label,purple)
+for x in [2.32,4.82,7.32]:arrow((x,3.28),(x+.30,3.28),purple)
+# U-shaped feedback path entirely below the boxes; no connector crosses a label.
+ax.plot([8.72,8.72,6.22],[2.785,2.38,2.38],color=purple,lw=1.7)
+arrow((6.22,2.38),(6.22,2.785),purple)
+ax.text(7.47,2.10,'Update A/B only; keep base frozen',ha='center',fontsize=10.5,color=purple)
+ax.text(.12,1.74,'INFERENCE + EVALUATION  |  No weight updates',fontsize=12,fontweight='bold',color=green)
+inference=['New question\n+ schema\nFormat and tokenize','Same frozen Qwen\n+ saved trained\nadapter weights','Generate SQL\nGreedy decoding\nUp to 256 new tokens','Offline evaluator\nCompare SQL text\nand SQLite results']
+for x,label in zip([.12,2.62,5.12,7.62],inference):box(x,.36,2.2,1.02,label,green)
+for x in [2.32,4.82,7.32]:arrow((x,.87),(x+.30,.87),green)
+# Use explicit page bounds; vector copies preserve legibility when zoomed.
+figp.subplots_adjust(left=.01,right=.99,bottom=.02,top=.99)
+arch=OUT/'final-report-architecture.png'
+for ext in ['png','pdf','svg']:figp.savefig(OUT/f'final-report-architecture.{ext}',dpi=300,facecolor='white')
+plt.close(figp)
 
 h('1. Introduction and research questions')
 p('Natural-language interfaces can make relational data more accessible, but translating a question into SQL requires more than producing syntactically valid code. A system must ground names in an unfamiliar schema, select the intended population, compose joins and aggregation, and preserve details such as duplicates and ordering. Small open models offer an attractive deployment footprint, yet their out-of-the-box SQL accuracy may be insufficient. Full fine-tuning also requires gradients and optimizer state for the base weights, increasing training memory requirements.')

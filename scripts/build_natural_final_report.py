@@ -86,6 +86,7 @@ tail=tail.replace("pdf=[]; doc=Document()", "styles['h'].keepWithNext=True\npdf=
 tail=tail.replace("pdf.append(Paragraph(escape(t).replace('\\n','<br/>'),styles[kind]))", "ppdf=Paragraph(escape(t).replace('\\n','<br/>'),styles[kind]); ppdf.keepWithNext = kind=='h' or t.startswith('Example output'); pdf.append(ppdf)")
 tail=tail.replace("pdf.extend([t,Spacer(1,9)])", "caption=pdf.pop(); pdf.extend([KeepTogether([caption,t]),Spacer(1,9)])")
 tail=tail.replace('maxh=220','maxh=180').replace('spaceAfter=8','spaceAfter=6')
+tail=tail.replace('maxh=175','maxh=210').replace('cap,maxh=180)', 'cap,maxh=220 if Path(name).is_absolute() else 180)')
 # Content JSON remains an editable record of the report body, not a claim of fresh experiments.
 exec(compile(tail,str(ROOT/'scripts/build_submission_report.py'),'exec'))
 print('Revised in natural first-person academic prose, aligned with the uploaded proposal/progress report.')
