@@ -1,0 +1,41 @@
+SLIDE 1
+The deck follows the user-supplied PDF outline, with new project content and editable diagrams/charts. Full title: Parameter-Efficient Fine-Tuning of a Small Language Model for Text-to-SQL Generation with QLoRA: An Empirical Study. Opening: I adapted Qwen2.5-Coder-1.5B-Instruct with QLoRA, compared practical fine-tuning choices, and evaluated a validation-selected model on reserved database schemas. These are original Spider local-test custom scores, not official hidden-test/test-suite results. Suggested length:10–15minutes.
+
+SLIDE 2
+Follow the outline in order: why text-to-SQL,what the goal is,where training/evaluation examples come from,how baseline and adapted model differ,the training/inference architecture,and results. Detailed configuration appears near the end so the main talk remains understandable. The final slide links to the public recorded demo.
+
+SLIDE 3
+Explain that SQL generation is not just fluent text:the schema constrains available tables/columns and joins. A query can execute successfully and still answer the wrong question. The small pretrained coder model already has SQL knowledge;the research studies task adaptation rather than training from scratch. LoRA trains low-rank updates and QLoRA adds frozen-base quantization. This illustrative COUNT example is not a recorded prediction.
+
+SLIDE 4
+The main hypothesis is an accuracy improvement over the no-adapter version of the same quantized pretrained model. Secondary goals compare rank,placement,data fraction,prompt format,and remaining errors. Inputs include schema names,types,and relationships. Output is SQL only,generated greedily. The implementation uses Transformers,PEFT,bitsandbytes,Accelerate and datasets with custom preparation,evaluation and analysis. It is a solo empirical implementation project,not a new LoRA/QLoRA algorithm.
+
+SLIDE 5
+Original Spider provides questions, schemas, reference SQL and SQLite databases. With seed 42, its training databases are split into 126 training databases and 14 validation databases. Public dev, covering 20 more databases, is reserved as the local test. Full-data training selects 6,166 examples, retaining 6,084 after dropping 82 that exceed 2,048 tokens. Validation has 834 questions; test has 1,034. Data hashes and the model revision are recorded. Database-disjoint fine-tuning splits do not rule out exposure to this public benchmark during base-model pretraining.
+
+SLIDE 6
+The baseline uses the same quantized pretrained model without an adapter. The adapted model adds LoRA weights learned from the labeled examples. QLoRA uses a frozen NF4 base with double quantization; this does not mean every computation is 4-bit. Use a matching pretrained baseline for each prompt. Each training run selects the checkpoint with lowest validation token loss. The final configuration is chosen using validation execution accuracy. Inference on the reserved test happens after that choice is frozen.
+
+SLIDE 7
+Explain the two phases separately. During training, each example includes the question, schema, and reference SQL. The model receives teacher-forced tokens. Prompt and padding labels are masked, so only SQL completion tokens contribute to cross-entropy loss. The base weights are frozen and stored in 4-bit NF4 form. LoRA matrices A and B add low-rank updates; gradients flow through model computations, but the optimizer changes adapter weights only. The purple feedback path ends at the adapters, not the frozen weights. At inference, the input is only a new question and schema. Load the saved adapter on the same base and generate tokens greedily with no weight updates. Offline evaluation executes predicted and reference SQL on read-only SQLite and compares their results; exact match compares normalized SQL tokens. This evaluator is part of the research pipeline, not the live demo website. The website displays saved outputs. If asked about the LoRA equation: W = W0 + (alpha/r)BA, with W0 frozen and rank r controlling adapter capacity.
+
+SLIDE 8
+Main result: baseline execution is 570/1,031 = 55.29%; selected execution is 710/1,031 = 68.87%. The gain is 13.58 percentage points. Full-set exact match is 271/1,034 = 26.21% versus 452/1,034 = 43.71%. Two reference queries hit the row cap and a third timed out in one run. Both execution scores exclude the union of these three IDs. Selection was frozen before test inference. Paired outcomes are 201 corrections and 61 regressions, with a net gain of 140. A database-cluster bootstrap gives a 9.53–17.97 point interval conditional on these fixed runs; it does not measure training-seed variability.
+
+SLIDE 9
+Ranks 8, 16 and 32 use 1.09M, 2.18M and 4.36M trainable parameters and achieve 512, 514 and 506 correct validation queries. Larger rank did not monotonically improve execution. Rank 32 has higher exact match, 32.85%, despite lower execution. All seven attention/MLP projections with rank 16 yield 64.03% validation execution versus 61.63% for Q/V. However, trainable parameters rise to 18.46M, so this is not a pure placement effect. One seed cannot establish a definitive general ranking.
+
+SLIDE 10
+The 25%, 50% and 100% data subsets retain 1,521, 3,045 and 6,084 examples. They share the same seeded shuffle. At three epochs, their optimizer-step budgets also increase: 285, 570 and 1,140. Therefore, more data and more optimization are coupled. Plain pretrained and adapted execution scores are 52.64% and 61.63%; structured scores are 52.04% and 59.83%. Fine-tuning helps both prompt forms, but extra structure is not automatically better. Template wording and formatting change together.
+
+SLIDE 11
+All supplied runs have their lowest measured validation token loss at epoch 1, while training loss continues declining. This suggests overfitting. Best-validation-loss reloading is configured, and the Q/V reference checkpoint was explicitly verified; the analysis archive lacks selected weights/state for independent confirmation. The 40-case sample comes only from 228 executable semantic mismatches. Labels are AI-assisted, not independently human-validated. Seventeen targeted database diagnostics across 11 cases support five model defects and two reference/representation issues; three remain ambiguous and one has partial evidence. Original accuracy scores are unchanged.
+
+SLIDE 12
+The main hypothesis is supported under the fixed single-seed protocol: the selected adapter improves held-out execution by 13.58 percentage points. Rank, data, placement, prompt and training duration do not have simple universally monotonic effects. Limitations include one training seed, public benchmark exposure, custom metrics, reference errors, and capacity/update-budget confounds. Optional follow-ups are seed repeats, matched-parameter placement, matched-update data-size runs, official test-suite evaluation and a 7B comparison. They are not silently claimed as completed.
+
+SLIDE 13
+Pinned model revision: 2e1fd397ee46e1388853d2af2c993145b0f1098a. Software: PyTorch 2.6.0+cu124; Transformers 4.51.3; PEFT 0.15.2; Accelerate 1.6.0; datasets 3.5.0; bitsandbytes 0.45.5. QLoRA does not make all computation or adapter weights 4-bit. Effective batch is 16, except a possible incomplete final batch. References: Dettmers et al. (2023), QLoRA, https://arxiv.org/abs/2305.14314; Hu et al. (2021), LoRA, https://arxiv.org/abs/2106.09685; Yu et al. (2018), Spider, https://arxiv.org/abs/1809.08887; Wolf et al. (2020), Transformers, https://aclanthology.org/2020.emnlp-demos.6/; Zhong et al. (2020), test-suite evaluation, https://arxiv.org/abs/2010.02840. Model: https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct.
+
+SLIDE 14
+Open the public GitHub Pages URL or scan the QR code. Twelve curated recorded cases load automatically; they are explanatory examples, not a random accuracy sample. Show dev-659 (poker-player join correction), then dev-195 (airline versus airport regression). Expand schema and reference SQL. The site does not call a live model or execute queries. Editable examples build prompts only. Spider-derived excerpts retain Yu et al. attribution and CC BY-SA 4.0 terms. Finish by emphasizing measured improvement alongside the documented limits.

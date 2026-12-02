@@ -34,3 +34,11 @@ text2sql-qlora-outline.pptx and .pdf follow the supplied CS747_AI_Text_Detection
 
 The source presentation's topic, authors, screenshots, results and QR were not carried over. Original detailed and simplified decks remain available. Editable tables and speaker notes are included. The QR points to https://chetsp.github.io/text2sql-qlora/ . Recorded outputs are not live inference.
 Rebuild: python scripts/build_outline_presentation.py
+
+ACADEMIC PDF OUTLINE + ARCHITECTURE VERSION
+text2sql-qlora-academic-outline.pptx and .pdf follow the supplied Deep_Learning_Project_Presentation_Farhan_Manju.pdf's 14-slide sequence and white/blue academic style. The source project's communications/UAV content and authors were not reused.
+
+Slides: title; contents; motivation; problem/goal; dataset; methods overview; model architecture; held-out results; rank/placement; data/prompt; overfitting/errors; conclusion; training setup; thanks/demo.
+Slide 7 contains an editable two-part architecture diagram separating training from inference/offline evaluation, with a feedback path to LoRA adapters only. The same diagram is exported separately as text2sql-qlora-architecture.pdf and assets/text2sql-qlora-architecture.png.
+Six native charts, editable tables, and speaker notes are included. The public recorded demo has a clickable URL and QR on slide 14. No live inference is implied.
+Rebuild: python scripts/build_academic_outline_presentation.py (requires existing assets/text2sql-demo-qr.png from the nine-slide outline deck).
