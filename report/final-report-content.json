@@ -19,7 +19,7 @@
     ],
     [
       "p",
-      "The final study follows the goals in my proposal. At the progress-report stage, the pretrained baseline and the rank-8, rank-16 and rank-32 runs had completed validation. I then completed the adapter-placement, data-size and prompt experiments and evaluated the validation-selected model on the reserved local test. The optional 7B comparison was not run. The optional demo became a public website showing recorded predictions, rather than a live inference service. TRL was considered in the proposal, but the implemented training used Transformers Trainer and PEFT."
+      "The final study follows the goals in my proposal. At the progress-report stage, the pretrained baseline and the rank-8, rank-16 and rank-32 runs had completed validation. I then completed the adapter-placement, data-size and prompt experiments and evaluated the validation-selected model on the reserved local test. The optional 7B comparison was not run. The optional demo became a public website showing recorded predictions, rather than a live inference service. TRL was considered in the proposal, but the implemented training used Transformers Trainer and PEFT. For the final analysis, I also grouped the frozen test predictions by reference-SQL structure to compare simple queries, joins, nested queries and set operations."
     ],
     [
       "p",
@@ -409,7 +409,86 @@
     ],
     [
       "h",
-      "8. Learning behavior and limitations"
+      "8. Performance by SQL structure"
+    ],
+    [
+      "p",
+      "To examine where fine-tuning helped most, I performed a post-hoc analysis of the saved held-out predictions. SQLGlot 28.0.0 [14] parsed all 1,034 reference queries successfully using its SQLite dialect. I grouped by reference SQL, not predicted SQL, so both models faced exactly the same groups. Execution results use the same 1,031-question shared subset as the overall comparison. No new training, generation or database execution was performed."
+    ],
+    [
+      "p",
+      "The six groups are mutually exclusive, with this precedence: nested SELECTs, non-nested set operations, two or more joins within one SELECT, one join, aggregation/grouping without joins, and simple single-table queries. Nested queries contain a SELECT inside another SELECT and may also use joins. The simple group has one table and no join, nesting, aggregate, grouping or window; filters, DISTINCT, ordering and limits are allowed. These are project-defined structural categories, not official Spider difficulty labels. Multi-join results below exclude nested and set-operation queries because those categories take precedence."
+    ],
+    [
+      "p",
+      "Table 6. Execution accuracy by reference-SQL structure. n is the shared scorable group size; gains are percentage points."
+    ],
+    [
+      "table",
+      [
+        [
+          "Reference structure (n)",
+          "Pretrained",
+          "Fine-tuned",
+          "Gain (pp)"
+        ],
+        [
+          "Simple single-table (250)",
+          "62.00%",
+          "80.00%",
+          "+18.00"
+        ],
+        [
+          "Single-table aggregation/grouping (292)",
+          "71.92%",
+          "80.14%",
+          "+8.22"
+        ],
+        [
+          "One join (283)",
+          "53.71%",
+          "68.20%",
+          "+14.49"
+        ],
+        [
+          "Multiple joins (2+) (47)",
+          "23.40%",
+          "14.89%",
+          "-8.51"
+        ],
+        [
+          "Nested queries (83)",
+          "30.12%",
+          "51.81%",
+          "+21.69"
+        ],
+        [
+          "Set operations / other (76)",
+          "22.37%",
+          "43.42%",
+          "+21.05"
+        ]
+      ]
+    ],
+    [
+      "p",
+      "The largest percentage-point gain among these groups was for nested queries: 25 of 83 correct answers became 43 of 83, or 30.12% to 51.81% (+21.69 points). This comprised 20 corrections and two regressions. The set-operation group improved by 21.05 points. Simple single-table queries improved by 18.00 points, from 155/250 to 200/250, contributing 45 net correct answers. Thus the largest rate gain and the largest net-count gain occurred in different groups."
+    ],
+    [
+      "p",
+      "The multi-join result went in the opposite direction. Among 47 non-nested, non-set-operation queries with at least two joins in a SELECT, accuracy fell from 11/47 (23.40%) to 7/47 (14.89%), a loss of 8.51 points. There were no corrections and four regressions in this group. For example, dev-106 joins continents, countries and car makers, then counts makers by continent; dev-353 joins template types, templates and documents. Both were correct for the baseline and incorrect for the adapter according to the saved execution labels. This directly limits any claim that the adapter generally improved complex joins."
+    ],
+    [
+      "p",
+      "As a check on the grouping choice, an overlapping tag that includes every query with two or more joins, even when nested or set-based, covers 61 questions. It also shows a decline: 13/61 (21.31%) to 9/61 (14.75%), or -6.56 points. These 61 questions overlap other groups and must not be added to the six disjoint rows. Across the disjoint groups, correct counts sum back to 570 and 710, while corrections and regressions sum to 201 and 61. Two excluded reference failures fall in the simple group and one in the one-join group."
+    ],
+    [
+      "p",
+      "The results show that improvement was uneven across SQL structures. Nested-query performance improved substantially in this run, but remained only 51.81%, and multi-join composition remained a weakness. Category sizes differ, several SQL features occur together, and database domains are not balanced across groups. With one training seed and no group-level significance tests, these are descriptive results rather than proof that SQL complexity caused the gains or regressions. They identify a useful target for follow-up experiments without changing the frozen model selection."
+    ],
+    [
+      "h",
+      "9. Learning behavior and limitations"
     ],
     [
       "fig",
@@ -444,7 +523,7 @@
     ],
     [
       "h",
-      "9. Reproducibility, demonstration and conclusion"
+      "10. Reproducibility, demonstration and conclusion"
     ],
     [
       "p",
@@ -464,7 +543,7 @@
     ],
     [
       "p",
-      "An important next analysis is performance by SQL complexity. I would compare simple single-table questions, questions involving multiple joins, and questions with nested operations, defining groups from the reference SQL so both models are evaluated on the same IDs. I would report group sizes, accuracy gains, corrections and regressions, with overlap between structural groups stated explicitly. This has not yet been calculated, so I cannot say which complexity level benefits most. Other useful extensions are repeated seeds, matched-capacity and matched-update experiments, better value grounding and official test-suite evaluation. These follow-ups would help separate the likely benefits of task-specific supervision from the limitations of the current experiment."
+      "The new structural analysis suggests that additional work should target multi-table composition rather than assume that all difficult SQL benefits equally. Useful next experiments include targeted join examples, repeated seeds, matched-capacity placement comparisons, matched-update data comparisons and official test-suite evaluation. These would help determine whether the observed multi-join regression reflects limited training coverage, optimization, schema grounding or domain composition. Those explanations remain hypotheses; this post-hoc grouping does not establish their cause."
     ]
   ],
   "references": [
@@ -480,6 +559,7 @@
     "[10] SQLite. Database engine and SQL documentation. https://www.sqlite.org/ ; Python sqlite3 interface: https://docs.python.org/3/library/sqlite3.html .",
     "[11] Patel, C. Project source, configurations and analysis artifacts. https://github.com/chetsp/text2sql-qlora . Recorded demonstration: https://chetsp.github.io/text2sql-qlora/ .",
     "[12] George Mason University Office of Research Computing. Hopper cluster. https://orc.gmu.edu/ .",
-    "[13] Spider dataset attribution and license notice. https://yale-lily.github.io/spider ; Creative Commons Attribution-ShareAlike 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ."
+    "[13] Spider dataset attribution and license notice. https://yale-lily.github.io/spider ; Creative Commons Attribution-ShareAlike 4.0: https://creativecommons.org/licenses/by-sa/4.0/ .",
+    "[14] SQLGlot. SQL parser and transpiler, version 28.0.0. Used for reference-query structural classification. https://github.com/tobymao/sqlglot ."
   ]
 }

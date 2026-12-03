@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-02T23:32:04.439126</dc:date>
+    <dc:date>2026-12-03T14:37:42.211523</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -40,7 +40,7 @@ Q 13.1976 53.874 13.1976 56.3184
 L 13.1976 120.5712 
 Q 13.1976 123.0156 15.6672 123.0156 
 z
-" clip-path="url(#pca411f92d7)" style="fill: #f4f7fb; stroke: #7040a0; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p368cb1ab21)" style="fill: #f4f7fb; stroke: #7040a0; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 192.0672 123.0156 
@@ -53,7 +53,7 @@ Q 189.5976 53.874 189.5976 56.3184
 L 189.5976 120.5712 
 Q 189.5976 123.0156 192.0672 123.0156 
 z
-" clip-path="url(#pca411f92d7)" style="fill: #f4f7fb; stroke: #7040a0; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p368cb1ab21)" style="fill: #f4f7fb; stroke: #7040a0; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 368.4672 123.0156 
@@ -66,7 +66,7 @@ Q 365.9976 53.874 365.9976 56.3184
 L 365.9976 120.5712 
 Q 365.9976 123.0156 368.4672 123.0156 
 z
-" clip-path="url(#pca411f92d7)" style="fill: #f4f7fb; stroke: #7040a0; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p368cb1ab21)" style="fill: #f4f7fb; stroke: #7040a0; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 544.8672 123.0156 
@@ -79,7 +79,7 @@ Q 542.3976 53.874 542.3976 56.3184
 L 542.3976 120.5712 
 Q 542.3976 123.0156 544.8672 123.0156 
 z
-" clip-path="url(#pca411f92d7)" style="fill: #f4f7fb; stroke: #7040a0; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p368cb1ab21)" style="fill: #f4f7fb; stroke: #7040a0; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 15.6672 294.822 
@@ -92,7 +92,7 @@ Q 13.1976 218.6964 13.1976 221.1408
 L 13.1976 292.3776 
 Q 13.1976 294.822 15.6672 294.822 
 z
-" clip-path="url(#pca411f92d7)" style="fill: #f4f7fb; stroke: #18765e; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p368cb1ab21)" style="fill: #f4f7fb; stroke: #18765e; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 192.0672 294.822 
@@ -105,7 +105,7 @@ Q 189.5976 218.6964 189.5976 221.1408
 L 189.5976 292.3776 
 Q 189.5976 294.822 192.0672 294.822 
 z
-" clip-path="url(#pca411f92d7)" style="fill: #f4f7fb; stroke: #18765e; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p368cb1ab21)" style="fill: #f4f7fb; stroke: #18765e; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 368.4672 294.822 
@@ -118,7 +118,7 @@ Q 365.9976 218.6964 365.9976 221.1408
 L 365.9976 292.3776 
 Q 365.9976 294.822 368.4672 294.822 
 z
-" clip-path="url(#pca411f92d7)" style="fill: #f4f7fb; stroke: #18765e; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p368cb1ab21)" style="fill: #f4f7fb; stroke: #18765e; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 544.8672 294.822 
@@ -131,13 +131,13 @@ Q 542.3976 218.6964 542.3976 221.1408
 L 542.3976 292.3776 
 Q 542.3976 294.822 544.8672 294.822 
 z
-" clip-path="url(#pca411f92d7)" style="fill: #f4f7fb; stroke: #18765e; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p368cb1ab21)" style="fill: #f4f7fb; stroke: #18765e; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="line2d_1">
     <path d="M 622.4832 123.0156 
 L 622.4832 151.3008 
 L 446.0832 151.3008 
-" clip-path="url(#pca411f92d7)" style="fill: none; stroke: #7040a0; stroke-width: 1.7; stroke-linecap: square"/>
+" clip-path="url(#p368cb1ab21)" style="fill: none; stroke: #7040a0; stroke-width: 1.7; stroke-linecap: square"/>
    </g>
    <g id="text_1">
     <!-- TRAINING  |  Learn the adapter weights -->
@@ -2362,7 +2362,7 @@ L 538.966542 258.7592
   </g>
  </g>
  <defs>
-  <clipPath id="pca411f92d7">
+  <clipPath id="p368cb1ab21">
    <rect x="7.2" y="3.24" width="705.6" height="314.28"/>
   </clipPath>
  </defs>

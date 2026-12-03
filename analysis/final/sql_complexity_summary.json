@@ -1,0 +1,171 @@
+{
+  "protocol": "Post-hoc descriptive analysis of frozen held-out predictions, using shared 1,031 execution IDs; exact match uses all 1,034.",
+  "parser": "sqlglot 28.0.0",
+  "classification_source": "Reference SQL only, SQLite dialect; all 1,034 queries parsed successfully.",
+  "groups_mutually_exclusive": true,
+  "classification_priority": [
+    "Nested SELECT inside another SELECT",
+    "Non-nested set operation",
+    "2+ joins within a SELECT",
+    "1 join",
+    "Aggregation/GROUP BY/HAVING without joins",
+    "One-table SELECT without those structures or a window",
+    "Other"
+  ],
+  "definitions": {
+    "Simple single-table": "One SELECT over one table, no joins/nesting/set operations/aggregation/grouping/window. Filters, DISTINCT, ordering and limits are allowed.",
+    "Multiple joins (2+)": "At least two join nodes in one SELECT; excludes nested and set-operation queries by precedence. Comma joins are represented as joins by the parser.",
+    "Nested queries": "A SELECT has another SELECT ancestor. Can also contain joins/aggregation.",
+    "Single-table aggregation/grouping": "No joins/nesting/set operations; contains aggregate function, GROUP BY or HAVING.",
+    "One join": "Exactly one join, excluding nested and set-operation queries; aggregation may also be present.",
+    "Set operations / other": "Non-nested UNION/INTERSECT/EXCEPT or residual structures."
+  },
+  "excluded_ids": [
+    "dev-455",
+    "dev-456",
+    "dev-459"
+  ],
+  "groups": [
+    {
+      "group": "Simple single-table",
+      "total_n": 252,
+      "execution_n": 250,
+      "excluded_n": 2,
+      "base_correct": 155,
+      "selected_correct": 200,
+      "base_execution_percent": 62.0,
+      "selected_execution_percent": 80.0,
+      "gain_pp": 18.0,
+      "net_correct": 45,
+      "corrected": 52,
+      "regressed": 7,
+      "base_exact_percent": 33.333333333333336,
+      "selected_exact_percent": 53.96825396825397
+    },
+    {
+      "group": "Single-table aggregation/grouping",
+      "total_n": 292,
+      "execution_n": 292,
+      "excluded_n": 0,
+      "base_correct": 210,
+      "selected_correct": 234,
+      "base_execution_percent": 71.91780821917808,
+      "selected_execution_percent": 80.13698630136986,
+      "gain_pp": 8.219178082191782,
+      "net_correct": 24,
+      "corrected": 43,
+      "regressed": 19,
+      "base_exact_percent": 49.31506849315068,
+      "selected_exact_percent": 70.89041095890411
+    },
+    {
+      "group": "One join",
+      "total_n": 284,
+      "execution_n": 283,
+      "excluded_n": 1,
+      "base_correct": 152,
+      "selected_correct": 193,
+      "base_execution_percent": 53.71024734982332,
+      "selected_execution_percent": 68.19787985865725,
+      "gain_pp": 14.487632508833922,
+      "net_correct": 41,
+      "corrected": 65,
+      "regressed": 24,
+      "base_exact_percent": 7.042253521126761,
+      "selected_exact_percent": 21.830985915492956
+    },
+    {
+      "group": "Multiple joins (2+)",
+      "total_n": 47,
+      "execution_n": 47,
+      "excluded_n": 0,
+      "base_correct": 11,
+      "selected_correct": 7,
+      "base_execution_percent": 23.404255319148938,
+      "selected_execution_percent": 14.893617021276595,
+      "gain_pp": -8.51063829787234,
+      "net_correct": -4,
+      "corrected": 0,
+      "regressed": 4,
+      "base_exact_percent": 4.25531914893617,
+      "selected_exact_percent": 0.0
+    },
+    {
+      "group": "Nested queries",
+      "total_n": 83,
+      "execution_n": 83,
+      "excluded_n": 0,
+      "base_correct": 25,
+      "selected_correct": 43,
+      "base_execution_percent": 30.120481927710845,
+      "selected_execution_percent": 51.80722891566265,
+      "gain_pp": 21.686746987951807,
+      "net_correct": 18,
+      "corrected": 20,
+      "regressed": 2,
+      "base_exact_percent": 21.686746987951807,
+      "selected_exact_percent": 40.963855421686745
+    },
+    {
+      "group": "Set operations / other",
+      "total_n": 76,
+      "execution_n": 76,
+      "excluded_n": 0,
+      "base_correct": 17,
+      "selected_correct": 33,
+      "base_execution_percent": 22.36842105263158,
+      "selected_execution_percent": 43.421052631578945,
+      "gain_pp": 21.05263157894737,
+      "net_correct": 16,
+      "corrected": 21,
+      "regressed": 5,
+      "base_exact_percent": 3.9473684210526314,
+      "selected_exact_percent": 17.105263157894736
+    }
+  ],
+  "overlapping_diagnostic_tags": [
+    {
+      "group": "Any nested query",
+      "total_n": 83,
+      "execution_n": 83,
+      "excluded_n": 0,
+      "base_correct": 25,
+      "selected_correct": 43,
+      "base_execution_percent": 30.120481927710845,
+      "selected_execution_percent": 51.80722891566265,
+      "gain_pp": 21.686746987951807,
+      "net_correct": 18,
+      "corrected": 20,
+      "regressed": 2,
+      "base_exact_percent": 21.686746987951807,
+      "selected_exact_percent": 40.963855421686745
+    },
+    {
+      "group": "Any query with 2+ joins in one SELECT",
+      "total_n": 61,
+      "execution_n": 61,
+      "excluded_n": 0,
+      "base_correct": 13,
+      "selected_correct": 9,
+      "base_execution_percent": 21.311475409836067,
+      "selected_execution_percent": 14.754098360655737,
+      "gain_pp": -6.557377049180328,
+      "net_correct": -4,
+      "corrected": 1,
+      "regressed": 5,
+      "base_exact_percent": 3.278688524590164,
+      "selected_exact_percent": 0.0
+    }
+  ],
+  "limitations": [
+    "Structural groups are project-defined, not official Spider difficulty levels.",
+    "Categories combine correlated SQL features and database domains; no causal claim about complexity.",
+    "Small groups and one training seed; no group significance/equivalence claim.",
+    "Post-hoc scoring analysis only; no new model selection, training or SQL execution."
+  ],
+  "source_sha256": {
+    "data/processed/test.jsonl": "4cbbf3c88920ea9fc6d699d43fb07b892837e917ba2401df6b9c60ca9d5e6cff",
+    "final_runs/base/evaluation/scores.jsonl": "9eda512c8b5f371eff2c3123e90864dca8d63cf8249992522767685b6b2234f4",
+    "final_runs/selected/evaluation/scores.jsonl": "e073d0c1de0ddb48b951754866c7f81ea0748e8f0dc8224eac95a5a4f12a2b75"
+  }
+}

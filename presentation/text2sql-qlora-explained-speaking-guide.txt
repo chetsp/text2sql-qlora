@@ -97,14 +97,14 @@ This is a real recorded correction. The baseline selected every person, but the 
 QUESTIONS AND ANSWERS
 Q: Why did it improve? A: Task-specific supervision and greater adaptation flexibility are plausible; schema errors decreased, but the mechanism is not proven. Q: Did every query improve? A: No; there were regressions.
 
-SLIDE 12: 11. Next analysis: where does fine-tuning help most?
-TIMING: 9:15–9:50 (optional extension)
+SLIDE 12: 11. SQL structure: gains are uneven across query types
+TIMING: 9:15–9:50
 
 SPEAKING SCRIPT
-A useful next analysis is to ask where fine-tuning helps most. I would group questions using the reference SQL, rather than the generated SQL, so both models face the same groups. Examples include simple single-table queries, queries with two or more joins, and nested queries. I would report group sizes, each model’s execution accuracy, and paired corrections and regressions on the same scorable questions. This could reveal whether gains are concentrated in basic schema use or extend to harder composition. These grouped results have not yet been calculated, so I do not claim which group improves most.
+I analyzed the saved held-out results by reference-SQL structure. The same 1,031 scorable questions were divided into six mutually exclusive groups. Nested queries showed the largest percentage-point improvement: from 30.12 to 51.81 percent, or 25 to 43 correct out of83. Simple single-table queries improved from62 to80 percent. Importantly, non-nested queries with two or more joins regressed from23.40 to14.89 percent, or11 to7 correct out of47. The overall improvement therefore does not mean the model became better at every kind of SQL. These are descriptive post-hoc results, not new training or a claim that complexity alone caused the differences.
 
 QUESTIONS AND ANSWERS
-Q: Is this completed? A: No, it is a proposed extension. Q: How classify fairly? A: Use a SQL parser on reference queries, define overlapping tags explicitly, and compare matching IDs with the same exclusion policy. Q: Are multiple joins and nested queries always harder? A: These are structural indicators, not a complete difficulty measure.
+Q: Did you classify predicted SQL? A: No, reference SQL, ensuring matched groups. Q: Can categories overlap? A: The main table uses explicit precedence to keep rows disjoint. Q: What if all multi-join queries are tagged, including nested ones? A: Across61 such questions, accuracy still declines from21.31 to14.75 percent. Q: Which group improves most? A: Nested queries have the largest rate gain; simple queries have the largest net count gain,45.
 
 SLIDE 13: 12. Demo and takeaways
 TIMING: 9:50–10:30 (includes brief demo)
