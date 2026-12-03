@@ -1,0 +1,29 @@
+{
+  "original_document": "cpatel9_final_report.docx",
+  "validation_rows_checked": 9,
+  "heldout_n": 1034,
+  "shared_execution_n": 1031,
+  "execution_correct": [
+    570,
+    710
+  ],
+  "exact_correct": [
+    271,
+    452
+  ],
+  "paired_corrections_regressions": [
+    201,
+    61
+  ],
+  "complexity_groups_checked": 6,
+  "review_scope": "Read document and saved evaluation evidence; no new training or SQLite benchmark execution.",
+  "pending": [
+    "Independent student validation of provisional semantic labels",
+    "Actual source-code archive contents and Canvas submission not verified",
+    "Instructor grading cannot be predicted from the assignment alone"
+  ],
+  "reviewed_pdf_pages": 15,
+  "reviewed_main_pages": 12,
+  "contribution_page": 14,
+  "references_page": 15
+}
